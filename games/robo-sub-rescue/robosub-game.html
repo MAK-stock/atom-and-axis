@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Robo-Sub Deep Sea Rescue | Atom & Axis</title>
+  <style>
+    :root {
+      --bg-ocean: #041e30;
+      --panel: #0f2942;
+      --panel-dark: #081826;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0369a1 0%, #041524 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 940px;
+      background: var(--panel);
+      border: 2px solid #1e4976;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #1e4976;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { margin: 2px 0 0; font-size: 1.45rem; }
+    .stats { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      background: var(--panel-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid #1e4976;
+    }
+    .mission-box {
+      background: var(--panel-dark);
+      border-left: 5px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mission-text { font-size: 1.04rem; line-height: 1.4; max-width: 580px; }
+    .target-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 740px) { .arena { grid-template-columns: 1fr; } }
+
+    .station-card {
+      background: var(--panel-dark);
+      border: 1px solid #1e4976;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .station-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Circuit Diagram */
+    .circuit-board {
+      background: #04121e;
+      border: 2px solid #1e4976;
+      border-radius: 16px;
+      padding: 16px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .c-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .c-icon {
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+    .wire {
+      flex: 1;
+      height: 5px;
+      background: #334155;
+      border-radius: 4px;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .wire.live {
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .bridge-slot {
+      min-width: 112px;
+      padding: 10px 8px;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent);
+    }
+    .bridge-slot.conducting {
+      border-style: solid;
+      border-color: var(--green);
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--green);
+    }
+    .bridge-slot.insulating {
+      border-style: solid;
+      border-color: var(--red);
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .item-btn {
+      background: var(--panel);
+      border: 2px solid #285a8c;
+      border-radius: 12px;
+      padding: 10px 8px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .item-btn:hover { border-color: var(--accent); }
+    .item-btn.selected {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+    }
+
+    /* States of Matter Chamber */
+    .matter-display {
+      background: #04121e;
+      border: 2px solid #1e4976;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .particle-box {
+      width: 105px;
+      height: 95px;
+      border-radius: 12px;
+      border: 2px solid #38bdf8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      background: rgba(56, 189, 248, 0.1);
+      flex-shrink: 0;
+    }
+    .matter-info {
+      flex: 1;
+    }
+    .temp-readout {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .state-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 2px 0 4px;
+    }
+    .state-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .temp-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .temp-btn {
+      background: var(--panel);
+      border: 2px solid #285a8c;
+      border-radius: 12px;
+      padding: 10px 6px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .temp-btn:hover { border-color: var(--accent); }
+    .temp-btn.selected {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--gold);
+    }
+
+    /* Bottom Bar */
+    .bottom-controls {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feedback-banner {
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--panel-dark);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      color: #e2e8f0;
+      border: 1px solid #1e4976;
+    }
+    .hint-box {
+      display: none;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .hint-box.visible { display: block; }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-launch { background: var(--green); color: #064e3b; flex: 1; font-size: 1.08rem; }
+    .btn-hint { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      border-radius: 24px;
+      max-width: 490px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+    .modal-card h2 { color: var(--green); margin-top: 0; font-size: 1.6rem; }
+    .recap-box {
+      background: var(--panel-dark);
+      padding: 16px;
+      border-radius: 14px;
+      margin: 16px 0;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      border: 1px solid #1e4976;
+    }
+    .btn-next {
+      background: var(--green);
+      color: #064e3b;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 3–5 Science</div>
+        <h1>🤿 Robo-Sub Deep Sea Rescue</h1>
+      </div>
+      <div class="stats">
+        <div class="pill" id="levelPill">Dive 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0</div>
+      </div>
+    </header>
+
+    <div class="mission-box">
+      <div class="mission-text" id="missionText">
+        Bridge the broken wire with an electrical conductor and set the chamber to the right State of Matter!
+      </div>
+      <div class="target-badge" id="targetBadge">Target: Gas (Steam)</div>
+    </div>
+
+    <div class="arena">
+      <!-- Left Station: Electrical Circuits -->
+      <div class="station-card">
+        <div class="station-title">1️⃣ Thruster Circuit (Conductors)</div>
+        <div class="circuit-board">
+          <div class="c-node">
+            <div class="c-icon">🔋</div>
+            <div>Battery</div>
+          </div>
+          <div class="wire" id="wireLeft"></div>
+          <div class="bridge-slot" id="bridgeSlot">Empty Gap</div>
+          <div class="wire" id="wireRight"></div>
+          <div class="c-node">
+            <div class="c-icon" id="propellerIcon">⚙️</div>
+            <div>Thruster</div>
+          </div>
+        </div>
+        <div style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 8px; font-weight: 600;">
+          Tap a salvaged item to bridge the wire gap:
+        </div>
+        <div class="item-grid" id="itemGrid"></div>
+      </div>
+
+      <!-- Right Station: States of Matter -->
+      <div class="station-card">
+        <div class="station-title">2️⃣ Thermal Chamber (States of Matter)</div>
+        <div class="matter-display">
+          <div class="particle-box" id="particleBox">💧💧<br>💧💧</div>
+          <div class="matter-info">
+            <div class="temp-readout" id="tempReadout">25°C</div>
+            <div class="state-name" id="stateName">Liquid Water</div>
+            <div class="state-desc" id="stateDesc">
+              Particles slide past each other. Keeps Robo-Sub steady at mid-ocean depth!
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 8px; font-weight: 600;">
+          Set chamber temperature:
+        </div>
+        <div class="temp-buttons">
+          <button class="temp-btn" id="btnSolid" onclick="setTemp('solid')">❄️ -10°C<br>Freeze</button>
+          <button class="temp-btn selected" id="btnLiquid" onclick="setTemp('liquid')">💧 25°C<br>Room Temp</button>
+          <button class="temp-btn" id="btnGas" onclick="setTemp('gas')">♨️ 110°C<br>Boil</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-controls">
+      <div class="hint-box" id="hintBox"></div>
+      <div class="feedback-banner" id="feedbackBanner">
+        Step 1: Pick a material that conducts electricity. Step 2: Set the required temperature state!
+      </div>
+      <div class="action-row">
+        <button class="btn btn-launch" onclick="engageSub()">🚀 Engage Robo-Sub</button>
+        <button class="btn btn-hint" onclick="toggleHint()">💡 Science Hint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept Recap Modal -->
+  <div class="modal-overlay" id="recapModal">
+    <div class="modal-card">
+      <h2>🐋 Rescue Successful!</h2>
+      <p id="rescueSummary" style="font-size: 1.15rem; font-weight: 800;"></p>
+      <div class="recap-box" id="conceptRecap"></div>
+      <button class="btn btn-next" id="nextLevelBtn" onclick="nextLevel()">Next Dive ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const STATES = {
+      solid: {
+        temp: "-10°C",
+        name: "Solid (Ice)",
+        particles: "🧊🧊<br>🧊🧊",
+        desc: "Below 0°C, water freezes into a rigid solid with tightly locked particles!"
+      },
+      liquid: {
+        temp: "25°C",
+        name: "Liquid (Water)",
+        particles: "💧💧<br>💧💧",
+        desc: "Between 0°C and 100°C, water flows as a liquid—ideal for hovering at the Coral Reef!"
+      },
+      gas: {
+        temp: "110°C",
+        name: "Gas (Steam)",
+        particles: "☁️  ☁️<br>  ☁️",
+        desc: "Above 100°C, water boils into expanding steam gas, lifting the sub to the Upper Cave!"
+      }
+    };
+
+    const LEVELS = [
+      {
+        mission: "Dive 1: A baby sea turtle is trapped in the Upper Sea Cave! Power the thruster and boil water into GAS (Steam) to float upward.",
+        targetState: "gas",
+        targetLabel: "Target: ♨️ Gas (Steam)",
+        items: [
+          { name: "🪙 Copper Coin", conductor: true },
+          { name: "👢 Rubber Boot", conductor: false },
+          { name: "🪵 Driftwood", conductor: false },
+          { name: "🥤 Plastic Cup", conductor: false }
+        ],
+        hint: "Metals like Copper let electricity flow! Water boils into Steam (Gas) above 100°C.",
+        recap: "Copper is an electrical conductor that completes the closed circuit! Heating water to 110°C turns liquid water into steam (gas), lifting the sub."
+      },
+      {
+        mission: "Dive 2: A hull leak is letting water into the sample pod! Power the thruster and freeze water into SOLID ICE (-10°C) to seal the crack.",
+        targetState: "solid",
+        targetLabel: "Target: ❄️ Solid (Ice)",
+        items: [
+          { name: "🧤 Wool Glove", conductor: false },
+          { name: "🔑 Steel Key", conductor: true },
+          { name: "🔮 Glass Marble", conductor: false },
+          { name: "🧽 Foam Sponge", conductor: false }
+        ],
+        hint: "Steel is a metal conductor. Water freezes into Solid Ice at or below 0°C.",
+        recap: "Steel conducts electricity to run the thruster, and cooling water to -10°C freezes it into a solid where particles lock tightly together!"
+      },
+      {
+        mission: "Dive 3: Deliver sensors to the Mid-Depth Coral Reef! Complete the circuit and keep the ballast in its LIQUID state.",
+        targetState: "liquid",
+        targetLabel: "Target: 💧 Liquid (Water)",
+        items: [
+          { name: "✏️ Graphite Pencil", conductor: true },
+          { name: "🧶 Yarn Ball", conductor: false },
+          { name: "🧱 Clay Brick", conductor: false },
+          { name: "🎈 Rubber Balloon", conductor: false }
+        ],
+        hint: "Pencil lead is made of Graphite—a non-metal that still conducts electricity! Liquid water stays between 0°C and 100°C.",
+        recap: "Graphite (carbon) is a great conductor! At 25°C, water remains a liquid—its particles stay close together while sliding past one another."
+      },
+      {
+        mission: "Dive 4: Lift a sunken treasure chest from the seabed! Power the winch and turn water into high-pressure STEAM (Gas).",
+        targetState: "gas",
+        targetLabel: "Target: ♨️ Gas (Steam)",
+        items: [
+          { name: "🥄 Silver Spoon", conductor: true },
+          { name: "🕯️ Wax Candle", conductor: false },
+          { name: "📄 Paper Scroll", conductor: false },
+          { name: "🪨 Dry Chalk", conductor: false }
+        ],
+        hint: "Silver is one of the best electrical conductors on Earth. Boil water above 100°C to create Steam!",
+        recap: "Silver closes the electrical circuit so current flows from the battery to the winch, while 110°C heat turns liquid water into expanding steam gas."
+      },
+      {
+        mission: "Dive 5 (Master Aquanaut): Preserve a rare Arctic Pearl! Power the cryo-vault and freeze the chamber into SOLID ICE.",
+        targetState: "solid",
+        targetLabel: "Target: ❄️ Solid (Ice)",
+        items: [
+          { name: "📎 Aluminum Clip", conductor: true },
+          { name: "🥾 Leather Strap", conductor: false },
+          { name: "🥢 Bamboo Stick", conductor: false },
+          { name: "🧊 Plastic Cube", conductor: false }
+        ],
+        hint: "Aluminum metal conducts electricity; plastic, bamboo, and leather are insulators. Freeze below 0°C!",
+        recap: "Awesome work! Conductors allow electric current to flow in a closed loop, while temperature controls whether matter is Solid, Liquid, or Gas."
+      }
+    ];
+
+    let currentIdx = 0;
+    let selectedItem = null;
+    let selectedState = "liquid";
+    let stars = Number(localStorage.getItem("aa_sub_stars") || 0);
+    let showHint = false;
+
+    function playTone(freq, type = "sine", duration = 0.16) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function loadLevel(idx) {
+      currentIdx = idx;
+      selectedItem = null;
+      selectedState = "liquid";
+      showHint = false;
+      const lvl = LEVELS[idx];
+
+      document.getElementById("levelPill").textContent = `Dive ${idx + 1} / ${LEVELS.length}`;
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      document.getElementById("missionText").textContent = lvl.mission;
+      document.getElementById("targetBadge").textContent = lvl.targetLabel;
+      document.getElementById("hintBox").textContent = `💡 Hint: ${lvl.hint}`;
+      document.getElementById("hintBox").classList.remove("visible");
+
+      // Reset circuit visuals
+      const slot = document.getElementById("bridgeSlot");
+      slot.textContent = "Empty Gap";
+      slot.className = "bridge-slot";
+      document.getElementById("wireLeft").classList.remove("live");
+      document.getElementById("wireRight").classList.remove("live");
+      document.getElementById("propellerIcon").textContent = "⚙️";
+
+      document.getElementById("feedbackBanner").textContent =
+        "Step 1: Pick a conductor to close the circuit. Step 2: Set the right temperature!";
+
+      renderItems();
+      setTemp("liquid", true);
+    }
+
+    function renderItems() {
+      const lvl = LEVELS[currentIdx];
+      const grid = document.getElementById("itemGrid");
+      grid.innerHTML = "";
+
+      lvl.items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "item-btn" + (selectedItem && selectedItem.name === item.name ? " selected" : "");
+        btn.textContent = item.name;
+        btn.onclick = () => selectItem(item);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectItem(item) {
+      selectedItem = item;
+      renderItems();
+
+      const slot = document.getElementById("bridgeSlot");
+      const wireL = document.getElementById("wireLeft");
+      const wireR = document.getElementById("wireRight");
+      const prop = document.getElementById("propellerIcon");
+
+      slot.textContent = item.name;
+      if (item.conductor) {
+        slot.className = "bridge-slot conducting";
+        wireL.classList.add("live");
+        wireR.classList.add("live");
+        prop.textContent = "⚡";
+        playTone(620, "triangle", 0.16);
+        document.getElementById("feedbackBanner").textContent =
+          `⚡ Circuit Closed! ${item.name} is a conductor—electricity is flowing to the thruster!`;
+      } else {
+        slot.className = "bridge-slot insulating";
+        wireL.classList.remove("live");
+        wireR.classList.remove("live");
+        prop.textContent = "⚙️";
+        playTone(210, "sawtooth", 0.2);
+        document.getElementById("feedbackBanner").textContent =
+          `🚫 Open Circuit! ${item.name} is an insulator—it blocks electricity from flowing.`;
+      }
+    }
+
+    function setTemp(stateKey, silent = false) {
+      selectedState = stateKey;
+      const info = STATES[stateKey];
+
+      document.getElementById("tempReadout").textContent = info.temp;
+      document.getElementById("stateName").textContent = info.name;
+      document.getElementById("stateDesc").textContent = info.desc;
+      document.getElementById("particleBox").innerHTML = info.particles;
+
+      document.getElementById("btnSolid").classList.toggle("selected", stateKey === "solid");
+      document.getElementById("btnLiquid").classList.toggle("selected", stateKey === "liquid");
+      document.getElementById("btnGas").classList.toggle("selected", stateKey === "gas");
+
+      if (!silent) {
+        playTone(stateKey === "gas" ? 680 : stateKey === "liquid" ? 480 : 320, "sine", 0.14);
+      }
+    }
+
+    function engageSub() {
+      const lvl = LEVELS[currentIdx];
+
+      if (!selectedItem) {
+        playTone(200, "sawtooth", 0.22);
+        document.getElementById("feedbackBanner").textContent =
+          "⚠️ Place an item into the broken circuit gap first!";
+        return;
+      }
+
+      if (!selectedItem.conductor) {
+        playTone(200, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          `⚡ No Power! ${selectedItem.name} is an insulator. Swap it for a metal or graphite conductor!`;
+        return;
+      }
+
+      if (selectedState !== lvl.targetState) {
+        playTone(200, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          `🌡️ Wrong State of Matter! The chamber is ${STATES[selectedState].name}, but this mission needs ${STATES[lvl.targetState].name}.`;
+        return;
+      }
+
+      // Success!
+      stars += 3;
+      localStorage.setItem("aa_sub_stars", stars);
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      playTone(660, "sine", 0.25);
+      setTimeout(() => playTone(880, "sine", 0.35), 150);
+
+      document.getElementById("rescueSummary").textContent =
+        `Dive ${currentIdx + 1} Complete! ${selectedItem.name} + ${STATES[selectedState].name}`;
+      document.getElementById("conceptRecap").textContent = lvl.recap;
+      document.getElementById("nextLevelBtn").textContent =
+        currentIdx < LEVELS.length - 1 ? "Next Dive ➡️" : "Play Again 🔄";
+      document.getElementById("recapModal").classList.add("open");
+    }
+
+    function toggleHint() {
+      showHint = !showHint;
+      document.getElementById("hintBox").classList.toggle("visible", showHint);
+    }
+
+    function nextLevel() {
+      document.getElementById("recapModal").classList.remove("open");
+      loadLevel((currentIdx + 1) % LEVELS.length);
+    }
+
+    loadLevel(0);
+  </script>
+</body>
+</html>
