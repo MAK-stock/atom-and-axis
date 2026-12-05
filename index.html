@@ -358,8 +358,8 @@
     </section>
 
     <div class="filter-bar">
-      <button class="tab-btn active" onclick="filterGames('all', this)">🌟 All Games (5)</button>
-      <button class="tab-btn" onclick="filterGames('maths', this)">📐 Maths Games (3)</button>
+      <button class="tab-btn active" onclick="filterGames('all', this)">🌟 All Games (6)</button>
+      <button class="tab-btn" onclick="filterGames('maths', this)">📐 Maths Games (4)</button>
       <button class="tab-btn" onclick="filterGames('science', this)">🔬 Science Games (2)</button>
     </div>
 
@@ -507,13 +507,14 @@
   </div>
 
   <script>
-    // Load star counts from all 5 games
+    // Load star counts from all 6 games
     function refreshStars() {
       const sPotion = Number(localStorage.getItem("aa_potion_stars") || 0);
       const sIsland = Number(localStorage.getItem("aa_island_stars") || 0);
       const sClock  = Number(localStorage.getItem("aa_clock_stars") || 0);
       const sCanyon = Number(localStorage.getItem("aa_canyon_stars") || 0);
       const sSub    = Number(localStorage.getItem("aa_sub_stars") || 0);
+      const sBazaar = Number(localStorage.getItem("aa_bazaar_stars") || 0);
 
       document.getElementById("stars-potion").textContent = `⭐ ${sPotion} / 15`;
       document.getElementById("stars-island").textContent = `⭐ ${sIsland} / 15`;
@@ -521,7 +522,7 @@
       document.getElementById("stars-canyon").textContent = `⭐ ${sCanyon} / 15`;
       document.getElementById("stars-sub").textContent    = `⭐ ${sSub} / 15`;
 
-      const total = sPotion + sIsland + sClock + sCanyon + sSub;
+      const total = sPotion + sIsland + sClock + sCanyon + sSub + sBazaar;
       document.getElementById("totalStarsBadge").textContent = `⭐ ${total} Total Stars`;
     }
 
