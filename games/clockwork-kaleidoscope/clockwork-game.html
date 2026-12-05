@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Clockwork Kaleidoscope | Atom & Axis</title>
+  <style>
+    :root {
+      --bg-dark: #13111c;
+      --panel: #1f1b2e;
+      --panel-light: #2d2742;
+      --accent: #a78bfa;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #2e1065 0%, #0f0c1d 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 940px;
+      background: var(--panel);
+      border: 2px solid #3b3354;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #3b3354;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { margin: 2px 0 0; font-size: 1.45rem; }
+    .stats { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      background: var(--bg-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid #3b3354;
+    }
+    .mission-box {
+      background: var(--bg-dark);
+      border-left: 5px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mission-text { font-size: 1.05rem; line-height: 1.4; max-width: 560px; }
+    .target-badge {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 740px) { .arena { grid-template-columns: 1fr; } }
+
+    .station-card {
+      background: rgba(19, 17, 28, 0.75);
+      border: 1px solid #3b3354;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .station-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Gear Mechanism */
+    .gear-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: #13111c;
+      border-radius: 16px;
+      padding: 18px 10px;
+      margin-bottom: 14px;
+      border: 1px solid #2d2742;
+    }
+    .gear-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .gear-wheel {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px dashed var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.12);
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .gear-wheel.middle {
+      border-color: var(--accent);
+      background: rgba(167, 139, 250, 0.15);
+      color: #e9d5ff;
+    }
+    .gear-wheel.bell {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--gold);
+    }
+    .spinning { transform: rotate(360deg); }
+    .spinning-reverse { transform: rotate(-360deg); }
+    .gear-caption { font-size: 0.82rem; color: #cbd5e1; font-weight: 600; }
+
+    .gear-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .gear-btn {
+      background: var(--bg-dark);
+      border: 2px solid #4c436b;
+      border-radius: 14px;
+      padding: 12px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .gear-btn:hover { border-color: var(--accent); }
+    .gear-btn.selected {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+    }
+
+    /* Symmetry Mirror Grid */
+    .mirror-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .mirror-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 6 / 5;
+      background: #13111c;
+      padding: 10px;
+      border-radius: 14px;
+      position: relative;
+      border: 1px solid #2d2742;
+    }
+    .mirror-line {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 50%;
+      width: 3px;
+      background: var(--gold);
+      transform: translateX(-50%);
+      box-shadow: 0 0 10px var(--gold);
+      pointer-events: none;
+    }
+    .m-cell {
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .m-cell.left-locked {
+      background: rgba(56, 189, 248, 0.12);
+      cursor: default;
+    }
+    .m-cell.right-slot {
+      cursor: pointer;
+      border: 1px dashed rgba(167, 139, 250, 0.35);
+    }
+    .m-cell.right-slot:hover {
+      background: rgba(167, 139, 250, 0.2);
+    }
+    .m-cell.crystal-left {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+    .m-cell.crystal-right {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      box-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
+    }
+    .m-cell.hint-target {
+      outline: 2px dashed var(--gold);
+      outline-offset: -3px;
+    }
+    .mirror-labels {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 280px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    /* Bottom Bar */
+    .bottom-controls {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feedback-banner {
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg-dark);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      color: #e2e8f0;
+      border: 1px solid #3b3354;
+    }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-wind { background: var(--green); color: #064e3b; flex: 1; font-size: 1.08rem; }
+    .btn-hint { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+    .btn-reset { background: #475569; color: white; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      border-radius: 24px;
+      max-width: 490px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+    .modal-card h2 { color: var(--green); margin-top: 0; font-size: 1.6rem; }
+    .recap-box {
+      background: var(--bg-dark);
+      padding: 16px;
+      border-radius: 14px;
+      margin: 16px 0;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      border: 1px solid #3b3354;
+    }
+    .btn-next {
+      background: var(--green);
+      color: #064e3b;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 3–5 Maths</div>
+        <h1>⚙️ Clockwork Kaleidoscope</h1>
+      </div>
+      <div class="stats">
+        <div class="pill" id="levelPill">Level 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0</div>
+      </div>
+    </header>
+
+    <div class="mission-box">
+      <div class="mission-text" id="missionText">
+        Pick the right gear multiplier and mirror the left crystals across the golden line!
+      </div>
+      <div class="target-badge" id="targetBadge">Goal: 12 Chimes</div>
+    </div>
+
+    <div class="arena">
+      <!-- Left Station: Multiplication & Factors -->
+      <div class="station-card">
+        <div class="station-title">1️⃣ Gear Ratio (Multiplication)</div>
+        <div class="gear-stage">
+          <div class="gear-node">
+            <div class="gear-wheel" id="crankWheel">3</div>
+            <div class="gear-caption">Crank Turns</div>
+          </div>
+          <div style="font-size: 1.4rem; font-weight: 800;">×</div>
+          <div class="gear-node">
+            <div class="gear-wheel middle" id="midWheel">?</div>
+            <div class="gear-caption">Gear Teeth</div>
+          </div>
+          <div style="font-size: 1.4rem; font-weight: 800;">=</div>
+          <div class="gear-node">
+            <div class="gear-wheel bell" id="bellWheel">?</div>
+            <div class="gear-caption" id="goalCaption">Goal: 12</div>
+          </div>
+        </div>
+        <div style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 8px; font-weight: 600;">
+          Select the missing gear factor:
+        </div>
+        <div class="gear-options" id="gearOptions"></div>
+      </div>
+
+      <!-- Right Station: Bilateral Symmetry -->
+      <div class="station-card">
+        <div class="station-title">2️⃣ Kaleidoscope Mirror (Symmetry)</div>
+        <div class="mirror-wrapper">
+          <div class="mirror-grid" id="mirrorGrid"></div>
+          <div class="mirror-labels">
+            <span>⬅️ Original Pattern</span>
+            <span>Mirror Reflection ➡️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-controls">
+      <div class="feedback-banner" id="feedbackBanner">
+        Step 1: Choose a gear factor. Step 2: Tap right-side slots to mirror the blue crystals!
+      </div>
+      <div class="action-row">
+        <button class="btn btn-wind" onclick="testClockwork()">🔔 Wind Clockwork</button>
+        <button class="btn btn-reset" onclick="resetRightGrid()">🔄 Clear Mirror</button>
+        <button class="btn btn-hint" onclick="toggleHint()">💡 Hint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept Recap Modal -->
+  <div class="modal-overlay" id="recapModal">
+    <div class="modal-card">
+      <h2>🔔 Tower Chimes Restored!</h2>
+      <p id="formulaSummary" style="font-size: 1.2rem; font-weight: 800;"></p>
+      <div class="recap-box" id="conceptRecap"></div>
+      <button class="btn btn-next" id="nextLevelBtn" onclick="nextLevel()">Next Tower ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const ROWS = 5;
+    const COLS = 6; // Left: cols 0,1,2 | Mirror Axis | Right: cols 3,4,5
+
+    const LEVELS = [
+      {
+        crank: 3,
+        target: 12,
+        options: [3, 4, 5, 6],
+        mission: "Tower 1: The crank turns 3 times. Pick a gear to ring the bell 12 times, and mirror the 3 crystals!",
+        leftCrystals: [[0,1], [2,2], [4,1]],
+        recap: "4 is a factor of 12 because 3 × 4 = 12! Across a vertical mirror line, a crystal 1 step left reflects to 1 step right."
+      },
+      {
+        crank: 4,
+        target: 24,
+        options: [4, 5, 6, 8],
+        mission: "Tower 2: Make 4 crank turns produce 24 chimes, and reflect the diamond pattern!",
+        leftCrystals: [[1,2], [2,1], [2,2], [3,2]],
+        recap: "4 × 6 = 24 (so 6 is the missing factor). Bilateral symmetry means both halves fold onto each other identically!"
+      },
+      {
+        crank: 6,
+        target: 42,
+        options: [6, 7, 8, 9],
+        mission: "Tower 3: 6 crank turns must trigger 42 chimes. Balance the 5-crystal wing!",
+        leftCrystals: [[0,0], [1,1], [2,2], [3,1], [4,0]],
+        recap: "6 × 7 = 42! Notice how far-left crystals (column 1) reflect to the far-right column (column 6)."
+      },
+      {
+        crank: 8,
+        target: 56,
+        options: [6, 7, 8, 9],
+        mission: "Tower 4: Heavy Wind-Gear! Multiply 8 crank turns to hit 56 chimes and mirror the constellation.",
+        leftCrystals: [[0,2], [1,0], [2,1], [3,0], [4,2]],
+        recap: "8 × 7 = 56 (and by the commutative property, 7 × 8 = 56 too!). Every point on the left has an equal-distance partner on the right."
+      },
+      {
+        crank: 9,
+        target: 72,
+        options: [6, 7, 8, 9],
+        mission: "Grand Clock-Tower Finale: Turn 9 cranks into 72 chimes and complete the Master Kaleidoscope!",
+        leftCrystals: [[0,1], [0,2], [1,0], [2,2], [3,0], [4,1], [4,2]],
+        recap: "9 × 8 = 72! Combining factor multiplication with line symmetry keeps giant machines balanced and synchronized."
+      }
+    ];
+
+    let currentIdx = 0;
+    let selectedFactor = null;
+    let rightGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    let stars = Number(localStorage.getItem("aa_clock_stars") || 0);
+    let showHint = false;
+    let busy = false;
+
+    function playTone(freq, type = "sine", duration = 0.16) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function loadLevel(idx) {
+      currentIdx = idx;
+      selectedFactor = null;
+      showHint = false;
+      busy = false;
+      rightGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+      const lvl = LEVELS[idx];
+
+      document.getElementById("levelPill").textContent = `Level ${idx + 1} / ${LEVELS.length}`;
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      document.getElementById("missionText").textContent = lvl.mission;
+      document.getElementById("targetBadge").textContent = `Goal: ${lvl.target} Chimes`;
+      document.getElementById("crankWheel").textContent = `${lvl.crank}×`;
+      document.getElementById("midWheel").textContent = "?";
+      document.getElementById("bellWheel").textContent = "?";
+      document.getElementById("goalCaption").textContent = `Goal: ${lvl.target}`;
+      document.getElementById("feedbackBanner").textContent =
+        "Step 1: Pick a gear factor. Step 2: Tap the right side of the mirror to reflect the blue crystals!";
+
+      renderGearOptions();
+      renderMirrorGrid();
+    }
+
+    function renderGearOptions() {
+      const lvl = LEVELS[currentIdx];
+      const container = document.getElementById("gearOptions");
+      container.innerHTML = "";
+      lvl.options.forEach(num => {
+        const btn = document.createElement("button");
+        btn.className = "gear-btn" + (selectedFactor === num ? " selected" : "");
+        btn.textContent = `⚙️ ${num}-Tooth (×${num})`;
+        btn.onclick = () => {
+          if (busy) return;
+          selectedFactor = num;
+          playTone(460, "triangle", 0.14);
+          document.getElementById("midWheel").textContent = `×${num}`;
+          document.getElementById("bellWheel").textContent = `${lvl.crank * num}`;
+          renderGearOptions();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderMirrorGrid() {
+      const lvl = LEVELS[currentIdx];
+      const grid = document.getElementById("mirrorGrid");
+      grid.innerHTML = `<div class="mirror-line"></div>`;
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = document.createElement("div");
+          cell.className = "m-cell";
+          const isLeft = c < 3;
+
+          if (isLeft) {
+            cell.classList.add("left-locked");
+            const hasLeftCrystal = lvl.leftCrystals.some(([lr, lc]) => lr === r && lc === c);
+            if (hasLeftCrystal) {
+              cell.classList.add("crystal-left");
+              cell.textContent = "💎";
+            }
+          } else {
+            cell.classList.add("right-slot");
+            const mirrorCol = 5 - c; // Reflects col 3->2, 4->1, 5->0
+            const shouldHaveCrystal = lvl.leftCrystals.some(([lr, lc]) => lr === r && lc === mirrorCol);
+
+            if (showHint && shouldHaveCrystal && !rightGrid[r][c]) {
+              cell.classList.add("hint-target");
+            }
+            if (rightGrid[r][c]) {
+              cell.classList.add("crystal-right");
+              cell.textContent = "🔮";
+            }
+            cell.onclick = () => {
+              if (busy) return;
+              rightGrid[r][c] = !rightGrid[r][c];
+              playTone(rightGrid[r][c] ? 580 : 350, "sine", 0.12);
+              renderMirrorGrid();
+            };
+          }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function checkSymmetry() {
+      const lvl = LEVELS[currentIdx];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 3; c < COLS; c++) {
+          const mirrorCol = 5 - c;
+          const expected = lvl.leftCrystals.some(([lr, lc]) => lr === r && lc === mirrorCol);
+          if (rightGrid[r][c] !== expected) return false;
+        }
+      }
+      return true;
+    }
+
+    function testClockwork() {
+      if (busy) return;
+      const lvl = LEVELS[currentIdx];
+
+      if (selectedFactor === null) {
+        playTone(210, "sawtooth", 0.22);
+        document.getElementById("feedbackBanner").textContent =
+          "⚠️ Select a Gear Factor first so the crank can spin the bell!";
+        return;
+      }
+
+      const product = lvl.crank * selectedFactor;
+      if (product !== lvl.target) {
+        playTone(210, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          `⚙️ Gear mismatch: ${lvl.crank} × ${selectedFactor} = ${product} chimes, but we need ${lvl.target}!`;
+        return;
+      }
+
+      if (!checkSymmetry()) {
+        playTone(210, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          "🪞 Symmetry off-balance! Check that every right crystal mirrors a blue crystal across the gold line.";
+        return;
+      }
+
+      // Animate gears spinning & celebrate!
+      busy = true;
+      document.getElementById("crankWheel").classList.add("spinning");
+      document.getElementById("midWheel").classList.add("spinning-reverse");
+      document.getElementById("bellWheel").classList.add("spinning");
+      document.getElementById("feedbackBanner").textContent =
+        `🔔 Ding! ${lvl.crank} × ${selectedFactor} = ${lvl.target} chimes and perfect symmetry!`;
+
+      stars += 3;
+      localStorage.setItem("aa_clock_stars", stars);
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      playTone(660, "sine", 0.25);
+      setTimeout(() => playTone(880, "sine", 0.35), 160);
+
+      setTimeout(() => {
+        document.getElementById("crankWheel").classList.remove("spinning");
+        document.getElementById("midWheel").classList.remove("spinning-reverse");
+        document.getElementById("bellWheel").classList.remove("spinning");
+
+        document.getElementById("formulaSummary").textContent =
+          `${lvl.crank} Turns × ${selectedFactor} = ${lvl.target} Chimes + Symmetric Balance!`;
+        document.getElementById("conceptRecap").textContent = lvl.recap;
+        document.getElementById("nextLevelBtn").textContent =
+          currentIdx < LEVELS.length - 1 ? "Next Tower ➡️" : "Play Again 🔄";
+        document.getElementById("recapModal").classList.add("open");
+      }, 950);
+    }
+
+    function resetRightGrid() {
+      if (busy) return;
+      rightGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+      playTone(280, "sine", 0.14);
+      renderMirrorGrid();
+    }
+
+    function toggleHint() {
+      showHint = !showHint;
+      renderMirrorGrid();
+    }
+
+    function nextLevel() {
+      document.getElementById("recapModal").classList.remove("open");
+      loadLevel((currentIdx + 1) % LEVELS.length);
+    }
+
+    loadLevel(0);
+  </script>
+</body>
+</html>
