@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Potion Fraction Foundry | Atom & Axis</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 900px;
+      background: var(--panel);
+      border: 2px solid #334155;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 1.45rem;
+    }
+    .stats {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .pill {
+      background: var(--bg-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid #334155;
+    }
+    .mission-box {
+      background: var(--bg-dark);
+      border-left: 5px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mission-text {
+      font-size: 1.1rem;
+      line-height: 1.4;
+    }
+    .target-badge {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      padding: 8px 16px;
+      border-radius: 14px;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .lab-arena {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .lab-arena { grid-template-columns: 1fr; }
+    }
+    /* Vat Tank */
+    .vat-station {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid #334155;
+    }
+    .vat-glass {
+      position: relative;
+      width: 170px;
+      height: 260px;
+      border: 5px solid #94a3b8;
+      border-top: none;
+      border-radius: 0 0 28px 28px;
+      background: rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.6);
+    }
+    .liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      transition: height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
+    }
+    .liquid.win { background: linear-gradient(180deg, #34d399 0%, #059669 100%); }
+    .liquid.overflow { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); }
+    .target-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      border-top: 3px dashed var(--gold);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .target-tag {
+      position: absolute;
+      right: 6px;
+      top: -22px;
+      background: var(--gold);
+      color: #0f172a;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .hint-ruler {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      flex-direction: column;
+    }
+    .hint-ruler.active { display: flex; }
+    .hint-slice {
+      flex: 1;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .vat-readout {
+      margin-top: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    /* Flasks & Controls */
+    .shelf-station {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .shelf-title {
+      font-weight: 700;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+    .flask-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 12px;
+    }
+    .flask-btn {
+      background: var(--bg-dark);
+      border: 2px solid #475569;
+      border-radius: 18px;
+      padding: 16px 10px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .flask-btn:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: #172554;
+    }
+    .flask-btn:active { transform: scale(0.96); }
+    .flask-icon {
+      width: 44px;
+      height: 54px;
+      border: 3px solid #cbd5e1;
+      border-radius: 10px 10px 18px 18px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.05);
+    }
+    .flask-fill {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: var(--accent);
+    }
+    .fraction-label {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-reset { background: #475569; color: white; }
+    .btn-hint { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+    .feedback-banner {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      color: #e2e8f0;
+    }
+    /* Modal Concept Recap */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      border-radius: 24px;
+      max-width: 480px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .modal-card h2 { color: var(--green); margin-top: 0; font-size: 1.6rem; }
+    .recap-box {
+      background: var(--bg-dark);
+      padding: 16px;
+      border-radius: 14px;
+      margin: 16px 0;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      border: 1px solid #334155;
+    }
+    .btn-next {
+      background: var(--green);
+      color: #064e3b;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 3–5 Maths</div>
+        <h1>🧪 Potion Fraction Foundry</h1>
+      </div>
+      <div class="stats">
+        <div class="pill" id="levelPill">Level 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0</div>
+      </div>
+    </header>
+
+    <div class="mission-box">
+      <div class="mission-text" id="missionText">
+        Mix potions to fill the vat to the exact target line without overflowing!
+      </div>
+      <div class="target-badge" id="targetBadge">Goal: 3/4</div>
+    </div>
+
+    <div class="lab-arena">
+      <div class="vat-station">
+        <div class="vat-glass">
+          <div class="hint-ruler" id="hintRuler"></div>
+          <div class="target-line" id="targetLine" style="bottom: 75%;">
+            <span class="target-tag" id="targetTag">3/4</span>
+          </div>
+          <div class="liquid" id="liquidFill"></div>
+        </div>
+        <div class="vat-readout" id="vatReadout">Current: 0 (Empty)</div>
+      </div>
+
+      <div class="shelf-station">
+        <div class="shelf-title">Tap a flask to pour into the vat:</div>
+        <div class="flask-grid" id="flaskGrid"></div>
+
+        <div class="feedback-banner" id="feedbackBanner">
+          Choose a flask to start mixing!
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-reset" onclick="resetVat()">🔄 Empty Vat</button>
+          <button class="btn btn-hint" onclick="toggleHint()">💡 Toggle Fraction Ruler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept Recap Card -->
+  <div class="modal-overlay" id="recapModal">
+    <div class="modal-card">
+      <h2>🎉 Exact Potion Mixed!</h2>
+      <p id="equationSummary" style="font-size: 1.2rem; font-weight: 700;"></p>
+      <div class="recap-box" id="conceptExplanation"></div>
+      <button class="btn btn-next" id="nextLevelBtn" onclick="nextLevel()">Next Level ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    // Levels use 24ths internally so every fraction is an exact whole number (no decimal errors)
+    const LEVELS = [
+      {
+        targetLabel: "3/4",
+        targetUnits: 18, // 18/24 = 3/4
+        rulerParts: 4,
+        mission: "Astro-Fern needs exactly 3/4 tank of Star-Dew.",
+        flasks: [
+          { label: "1/2", units: 12 },
+          { label: "1/4", units: 6 },
+          { label: "1/8", units: 3 }
+        ],
+        recap: "1/2 is the same as two 1/4 pieces (2/4). Adding one more 1/4 makes 2/4 + 1/4 = 3/4!"
+      },
+      {
+        targetLabel: "5/6",
+        targetUnits: 20, // 20/24 = 5/6
+        rulerParts: 6,
+        mission: "Crystal Moss requires 5/6 tank of Nebula Tonic.",
+        flasks: [
+          { label: "1/2", units: 12 },
+          { label: "1/3", units: 8 },
+          { label: "1/6", units: 4 }
+        ],
+        recap: "1/2 equals 3/6, and 1/3 equals 2/6. When you convert them to sixths: 3/6 + 2/6 = 5/6!"
+      },
+      {
+        targetLabel: "7/8",
+        targetUnits: 21, // 21/24 = 7/8
+        rulerParts: 8,
+        mission: "Rocket Vine is thirsty! Brew 7/8 tank of Turbo Sap.",
+        flasks: [
+          { label: "1/2", units: 12 },
+          { label: "1/4", units: 6 },
+          { label: "1/8", units: 3 }
+        ],
+        recap: "In eighths: 1/2 = 4/8 and 1/4 = 2/8. Together: 4/8 + 2/8 + 1/8 = 7/8!"
+      },
+      {
+        targetLabel: "2/3",
+        targetUnits: 16, // 16/24 = 2/3
+        rulerParts: 6,
+        mission: "Hover-Lily needs 2/3 tank—even though there is no 1/3 flask!",
+        flasks: [
+          { label: "1/2", units: 12 },
+          { label: "1/6", units: 4 },
+          { label: "1/4", units: 6 }
+        ],
+        recap: "2/3 is equivalent to 4/6. Since 1/2 = 3/6, adding just one 1/6 flask gives 4/6 = 2/3!"
+      },
+      {
+        targetLabel: "11/12",
+        targetUnits: 22, // 22/24 = 11/12
+        rulerParts: 12,
+        mission: "Master Alchemist Challenge: Mix exactly 11/12 tank!",
+        flasks: [
+          { label: "1/2", units: 12 },
+          { label: "1/4", units: 6 },
+          { label: "1/6", units: 4 },
+          { label: "1/3", units: 8 }
+        ],
+        recap: "Using 12 as a common denominator: 1/2 (6/12) + 1/4 (3/12) + 1/6 (2/12) = 11/12!"
+      }
+    ];
+
+    let currentLevelIdx = 0;
+    let currentUnits = 0;
+    let pouredHistory = [];
+    let stars = Number(localStorage.getItem("aa_potion_stars") || 0);
+    let hintVisible = false;
+    let locked = false;
+
+    // Simple built-in sound effects (no external audio files required)
+    function playTone(freq, type = "sine", duration = 0.18) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+    function formatFraction(units) {
+      if (units === 0) return "0 (Empty)";
+      const d = gcd(units, 24);
+      return `${units / d}/${24 / d}`;
+    }
+
+    function loadLevel(idx) {
+      locked = false;
+      currentLevelIdx = idx;
+      currentUnits = 0;
+      pouredHistory = [];
+      const lvl = LEVELS[idx];
+
+      document.getElementById("levelPill").textContent = `Level ${idx + 1} / ${LEVELS.length}`;
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      document.getElementById("missionText").textContent = lvl.mission;
+      document.getElementById("targetBadge").textContent = `Goal: ${lvl.targetLabel}`;
+      document.getElementById("targetTag").textContent = lvl.targetLabel;
+      document.getElementById("targetLine").style.bottom = `${(lvl.targetUnits / 24) * 100}%`;
+      document.getElementById("feedbackBanner").textContent = "Tap a flask to pour it into the vat!";
+
+      // Build hint ruler slices
+      const ruler = document.getElementById("hintRuler");
+      ruler.innerHTML = "";
+      for (let i = lvl.rulerParts; i >= 1; i--) {
+        const slice = document.createElement("div");
+        slice.className = "hint-slice";
+        slice.textContent = `${i}/${lvl.rulerParts}`;
+        ruler.appendChild(slice);
+      }
+
+      // Build flasks
+      const grid = document.getElementById("flaskGrid");
+      grid.innerHTML = "";
+      lvl.flasks.forEach(flask => {
+        const btn = document.createElement("button");
+        btn.className = "flask-btn";
+        const fillPct = Math.round((flask.units / 24) * 100);
+        btn.innerHTML = `
+          <div class="flask-icon">
+            <div class="flask-fill" style="height: ${fillPct}%;"></div>
+          </div>
+          <div class="fraction-label">+ ${flask.label}</div>
+        `;
+        btn.onclick = () => pourFlask(flask);
+        grid.appendChild(btn);
+      });
+
+      updateVatVisual("normal");
+    }
+
+    function pourFlask(flask) {
+      if (locked) return;
+      const lvl = LEVELS[currentLevelIdx];
+      currentUnits += flask.units;
+      pouredHistory.push(flask.label);
+      playTone(440 + currentUnits * 15, "triangle", 0.2);
+
+      if (currentUnits === lvl.targetUnits) {
+        locked = true;
+        updateVatVisual("win");
+        stars += 3;
+        localStorage.setItem("aa_potion_stars", stars);
+        document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+        setTimeout(() => playTone(660, "sine", 0.3), 100);
+        setTimeout(() => playTone(880, "sine", 0.4), 220);
+
+        setTimeout(() => {
+          document.getElementById("equationSummary").textContent =
+            `${pouredHistory.join(" + ")} = ${lvl.targetLabel}`;
+          document.getElementById("conceptExplanation").textContent = lvl.recap;
+          document.getElementById("nextLevelBtn").textContent =
+            currentLevelIdx < LEVELS.length - 1 ? "Next Level ➡️" : "Play Again 🔄";
+          document.getElementById("recapModal").classList.add("open");
+        }, 650);
+      } else if (currentUnits > lvl.targetUnits) {
+        locked = true;
+        updateVatVisual("overflow");
+        playTone(180, "sawtooth", 0.35);
+        document.getElementById("feedbackBanner").textContent =
+          `💥 Overflow! ${formatFraction(currentUnits)} is more than ${lvl.targetLabel}. Emptying vat...`;
+        setTimeout(() => {
+          resetVat();
+        }, 1400);
+      } else {
+        updateVatVisual("normal");
+        document.getElementById("feedbackBanner").textContent =
+          `Poured ${flask.label}! Vat is now ${formatFraction(currentUnits)}. Keep going!`;
+      }
+    }
+
+    function updateVatVisual(state) {
+      const liquid = document.getElementById("liquidFill");
+      const pct = Math.min((currentUnits / 24) * 100, 100);
+      liquid.style.height = `${pct}%`;
+      liquid.className = "liquid" + (state === "win" ? " win" : state === "overflow" ? " overflow" : "");
+      document.getElementById("vatReadout").textContent = `Current: ${formatFraction(currentUnits)}`;
+    }
+
+    function resetVat() {
+      locked = false;
+      currentUnits = 0;
+      pouredHistory = [];
+      updateVatVisual("normal");
+      document.getElementById("feedbackBanner").textContent = "Vat emptied! Try a new combination.";
+    }
+
+    function toggleHint() {
+      hintVisible = !hintVisible;
+      document.getElementById("hintRuler").classList.toggle("active", hintVisible);
+    }
+
+    function nextLevel() {
+      document.getElementById("recapModal").classList.remove("open");
+      const nextIdx = (currentLevelIdx + 1) % LEVELS.length;
+      loadLevel(nextIdx);
+    }
+
+    loadLevel(0);
+  </script>
+</body>
+</html>
