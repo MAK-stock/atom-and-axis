@@ -203,8 +203,8 @@
     .receipt-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.92rem;
-      padding: 4px 0;
+      font-size: 0.95rem;
+      padding: 5px 0;
       color: #e5e7eb;
     }
     .receipt-total {
@@ -214,7 +214,7 @@
       display: flex;
       justify-content: space-between;
       font-weight: 900;
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       color: var(--gold);
     }
 
@@ -245,6 +245,54 @@
     .c-5   { background: #ca8a04; border-radius: 999px; }
     .c-2   { background: #4b5563; border-radius: 999px; }
     .c-1   { background: #374151; border-radius: 999px; }
+
+    /* Mental Calculation Input */
+    .calc-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 12px;
+      background: #0b1120;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #38bdf8;
+    }
+    .calc-input-row label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      flex: 1;
+    }
+    .rupee-input {
+      width: 105px;
+      padding: 8px 10px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      border-radius: 10px;
+      border: 2px solid var(--cyan);
+      background: #1e293b;
+      color: var(--gold);
+      text-align: center;
+      user-select: text;
+    }
+    .rupee-input:focus { outline: none; border-color: var(--gold); }
+
+    .picked-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      min-height: 30px;
+    }
+    .picked-chip {
+      background: #1e293b;
+      border: 1px solid #64748b;
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
 
     /* Feedback & Controls */
     .feedback-banner {
@@ -341,39 +389,39 @@
 
     <div class="mission-box">
       <div class="mission-text" id="missionText">
-        Pick items within your budget, hand over a note to the shopkeeper, and count your exact change back!
+        Pick items within your budget, hand over a note to the shopkeeper, and calculate your exact change back!
       </div>
       <div class="wallet-badge" id="walletBadge">Wallet: ₹100</div>
     </div>
 
     <div class="steps-bar">
-      <div class="step-chip active" id="chip1">1️⃣ Pick Items (Budget)</div>
+      <div class="step-chip active" id="chip1">1️⃣ Pick Items (Add MRPs)</div>
       <div class="step-chip" id="chip2">2️⃣ Pay Shopkeeper</div>
-      <div class="step-chip" id="chip3">3️⃣ Count Return Change</div>
+      <div class="step-chip" id="chip3">3️⃣ Calculate Return Change</div>
     </div>
 
     <div class="arena">
       <!-- Left Panel: Shop Shelf OR Counter Payment/Change -->
       <div class="card-box" id="leftWorkspace"></div>
 
-      <!-- Right Panel: Live Bill & Math Breakdown -->
+      <!-- Right Panel: Shopkeeper's Bill & Math Prompt -->
       <div class="card-box">
         <div>
           <div class="box-title">
             <span>🧾 Shopkeeper's Bill</span>
-            <span id="budgetLeftLabel" style="color: var(--green); font-size: 0.9rem;">Budget Left: ₹100</span>
+            <span id="budgetLeftLabel" style="color: var(--gold); font-size: 0.9rem;">Wallet: ₹100</span>
           </div>
           <div class="receipt" id="receiptBox"></div>
         </div>
-        <div id="counterMathBox" style="background:#0b1120; padding:12px; border-radius:12px; border:1px solid #374151; font-size:0.92rem;">
-          Tap items on the shelf to add them to your shopping basket!
+        <div id="counterMathBox" style="background:#0b1120; padding:12px; border-radius:12px; border:1px solid #374151; font-size:0.92rem; line-height:1.45;">
+          Tap items on the shelf and add up their MRPs in your head so you stay within your wallet!
         </div>
       </div>
     </div>
 
     <div class="hint-box" id="hintBox"></div>
     <div class="feedback-banner" id="feedbackBanner">
-      Step 1: Tap items to build your basket within your budget, then click "Go to Counter".
+      Step 1: Tap items to build your basket within your budget, then click "Walk to Shopkeeper Counter".
     </div>
 
     <div class="action-row" id="actionRow"></div>
@@ -392,7 +440,7 @@
   <script>
     const LEVELS = [
       {
-        mission: "Shop 1 (Stationery Store): You have ₹100. Buy the Notebook (₹46) plus 1 more item so your bill stays under ₹100!",
+        mission: "Shop 1 (Stationery Store): You have ₹100. Buy the Notebook (₹46) plus 1 more item so your total bill is under ₹100!",
         wallet: 100,
         minItems: 2,
         minSavings: 1,
@@ -403,7 +451,7 @@
           { id: "box", emoji: "🧰", name: "Geometry Box", price: 65, required: false },
           { id: "era", emoji: "🧼", name: "Art Eraser", price: 18, required: false }
         ],
-        recap: "When you pay ₹100 for a bill, subtract the MRP from ₹100 (for example, ₹100 − ₹78 = ₹22) to check that the shopkeeper returns the exact change!"
+        recap: "Great mental maths! First add the item prices together to get the total bill, then subtract (Cash Paid − Total Bill) to verify your exact change."
       },
       {
         mission: "Shop 2 (Fruit Market): You have ₹100. Buy the Mangoes (₹54) and 1 more fruit, keeping at least ₹10 left in your wallet.",
@@ -417,7 +465,7 @@
           { id: "app", emoji: "🍎", name: "Red Apples", price: 48, required: false },
           { id: "gua", emoji: "🍐", name: "Fresh Guavas", price: 33, required: false }
         ],
-        recap: "Paying with two ₹50 notes equals ₹100! Subtracting the bill from the money handed over tells you the exact change owed back to you."
+        recap: "Tip for fast subtraction: Count up from your bill to the next ten (e.g., 83 → 90 is +7), then count up to ₹100 (+10) to find the change!"
       },
       {
         mission: "Shop 3 (Sports Corner): You have ₹200. Buy the Football (₹115) and 1 more gear item, saving at least ₹25!",
@@ -431,7 +479,7 @@
           { id: "bat", emoji: "🏏", name: "Cricket Bat", price: 95, required: false },
           { id: "bot", emoji: "🧴", name: "Sports Bottle", price: 58, required: false }
         ],
-        recap: "Budgeting means checking (Wallet − Total Bill ≥ Savings Goal) before buying! Then subtract the bill from your ₹200 note to verify your change."
+        recap: "Budgeting means checking (Wallet − Total Bill ≥ Savings Goal) before you pay! Then subtract your bill from ₹200 to check your change."
       },
       {
         mission: "Shop 4 (Science Hobby Shop): You have ₹150. Buy at least 3 items total, including the Magnifying Glass (₹43), within ₹150!",
@@ -445,7 +493,7 @@
           { id: "led", emoji: "💡", name: "LED Bulbs (2)", price: 28, required: false },
           { id: "cmp", emoji: "🧭", name: "Pocket Compass", price: 52, required: false }
         ],
-        recap: "Adding 3 prices together first gives your total MRP. Handing over only the notes needed (e.g., ₹100 + ₹50 = ₹150) keeps your change simple to count!"
+        recap: "Adding 3 prices together first gives your total MRP. Subtracting that sum from the notes you handed over gives your exact return change!"
       },
       {
         mission: "Shop 5 (Grand Toy & Book Fair): You have ₹500. Buy the Science Kit (₹245) + 2 more items while saving at least ₹80!",
@@ -459,7 +507,7 @@
           { id: "puz", emoji: "🧩", name: "3D Globe Puzzle", price: 120, required: false },
           { id: "bk",  emoji: "📚", name: "Space Encyclopedia", price: 74, required: false }
         ],
-        recap: "You mastered Indian Rupee budgeting and change calculation! Always add your items' MRPs first, then verify (Cash Paid − Bill Total = Return Change)."
+        recap: "You mastered Indian Rupee addition, budgeting, and change calculation without a calculator!"
       }
     ];
 
@@ -475,10 +523,11 @@
     ];
 
     let currentIdx = 0;
-    let phase = 1; // 1 = Shop, 2 = Pay Cash, 3 = Count Return Change
+    let phase = 1; // 1 = Shop, 2 = Pay Cash, 3 = Calculate & Collect Change
     let cart = [];
     let paidNotes = [];
     let changeNotes = [];
+    let typedChangeValue = "";
     let stars = Number(localStorage.getItem("aa_bazaar_stars") || 0);
     let showHint = false;
 
@@ -515,6 +564,7 @@
       cart = [];
       paidNotes = [];
       changeNotes = [];
+      typedChangeValue = "";
       showHint = false;
 
       const lvl = LEVELS[idx];
@@ -530,26 +580,28 @@
     function renderAll() {
       const lvl = LEVELS[currentIdx];
       const bill = getBillTotal();
-      const remainingBudget = lvl.wallet - bill;
 
       // Update Step Chips
       document.getElementById("chip1").className = "step-chip" + (phase === 1 ? " active" : " done");
       document.getElementById("chip2").className = "step-chip" + (phase === 2 ? " active" : phase > 2 ? " done" : "");
       document.getElementById("chip3").className = "step-chip" + (phase === 3 ? " active" : "");
 
-      // Update Receipt
+      // Update Receipt (Do NOT auto-sum while shopping in Phase 1 so kids add prices!)
       const receiptBox = document.getElementById("receiptBox");
       if (cart.length === 0) {
         receiptBox.innerHTML = `<div style="color:#6b7280; text-align:center; padding-top:36px;">Basket is empty</div>`;
       } else {
+        const totalLine = phase === 1
+          ? `<div class="receipt-total"><span>Total MRP</span><span>Add them up! 🧮</span></div>`
+          : `<div class="receipt-total"><span>Total Bill MRP</span><span>₹${bill}</span></div>`;
         receiptBox.innerHTML =
           cart.map(i => `<div class="receipt-row"><span>${i.emoji} ${i.name}</span><span>₹${i.price}</span></div>`).join("") +
-          `<div class="receipt-total"><span>Total MRP</span><span>₹${bill}</span></div>`;
+          totalLine;
       }
 
       const bLabel = document.getElementById("budgetLeftLabel");
-      bLabel.textContent = `Budget Left: ₹${remainingBudget}`;
-      bLabel.style.color = remainingBudget < 0 ? "var(--red)" : "var(--green)";
+      bLabel.textContent = `Wallet: ₹${lvl.wallet}`;
+      bLabel.style.color = "var(--gold)";
 
       const leftWork = document.getElementById("leftWorkspace");
       const counterMath = document.getElementById("counterMathBox");
@@ -578,15 +630,15 @@
         `;
 
         counterMath.innerHTML = `
-          <strong>Budget Check:</strong> Wallet ₹${lvl.wallet} − Bill ₹${bill} = <strong>₹${remainingBudget} left</strong>
-          ${lvl.minSavings > 1 ? `<br/><span style="color:var(--gold);">Savings Target: Keep at least ₹${lvl.minSavings} unspent!</span>` : ""}
+          <strong>Addition Practice:</strong> Add the MRPs of your selected items so the total stays within <strong>₹${lvl.wallet}</strong>
+          ${lvl.minSavings > 1 ? `<br/><span style="color:var(--gold);">Savings Goal: Leave at least ₹${lvl.minSavings} unspent!</span>` : ""}
         `;
 
-        hintBox.textContent = `💡 Hint: Pick the MUST BUY item first, then pick item(s) whose sum keeps ₹${lvl.wallet} − Total ≥ ₹${lvl.minSavings}.`;
+        hintBox.textContent = `💡 Hint: Add the ones digits first, then the tens digits! Keep your total at or below ₹${lvl.wallet - lvl.minSavings}.`;
 
         actionRow.innerHTML = `
           <button class="btn btn-primary" onclick="goToPayment()">Walk to Shopkeeper Counter ➡️</button>
-          <button class="btn btn-hint" onclick="toggleHint()">💡 Budget Hint</button>
+          <button class="btn btn-hint" onclick="toggleHint()">💡 Addition Hint</button>
         `;
       } else if (phase === 2) {
         // PHASE 2: HAND OVER NOTES TO SHOPKEEPER
@@ -607,9 +659,9 @@
             `).join("")}
           </div>
           <div style="margin-top:16px; padding:12px; background:#0b1120; border-radius:12px; border:1px solid #374151;">
-            <div style="font-size:0.85rem; color:#9ca3af;">Cash Handed to Shopkeeper:</div>
-            <div style="font-size:1.35rem; font-weight:900; color:var(--gold); margin-top:4px;">
-              ₹${paid} ${paidNotes.length ? `(${paidNotes.map(n => "₹" + n).join(" + ")})` : ""}
+            <div style="font-size:0.85rem; color:#9ca3af;">Notes Handed to Shopkeeper:</div>
+            <div style="font-size:1.15rem; font-weight:900; color:var(--gold); margin-top:6px;">
+              ${paidNotes.length ? paidNotes.map(n => `💵 ₹${n}`).join("  +  ") : "None yet"}
             </div>
           </div>
         `;
@@ -617,54 +669,74 @@
         counterMath.innerHTML = `
           <strong>At the Counter:</strong><br/>
           Total Bill MRP = <strong>₹${bill}</strong><br/>
-          Cash Handed Over = <strong>₹${paid}</strong>
+          Select enough notes from your wallet to cover ₹${bill}.
         `;
 
-        hintBox.textContent = `💡 Hint: Hand over enough notes so Cash Paid is at least ₹${bill}.`;
+        hintBox.textContent = `💡 Hint: Tap note(s) whose sum is equal to or greater than ₹${bill}.`;
 
         actionRow.innerHTML = `
-          <button class="btn btn-primary" onclick="confirmPayment()">Hand Over ₹${paid} ➡️</button>
+          <button class="btn btn-primary" onclick="confirmPayment()">Hand Over Notes ➡️</button>
           <button class="btn btn-secondary" onclick="clearPayment()">Clear Notes</button>
           <button class="btn btn-secondary" onclick="backToShop()">⬅️ Edit Basket</button>
         `;
       } else if (phase === 3) {
-        // PHASE 3: COUNT EXACT CHANGE BACK FROM SHOPKEEPER
+        // PHASE 3: KID CALCULATES RETURN CHANGE WITHOUT LIVE SUM ON SCREEN
         const paid = getPaidTotal();
-        const expectedChange = paid - bill;
-        const builtChange = getChangeBuiltTotal();
+        const nextTen = Math.ceil(bill / 10) * 10;
 
         leftWork.innerHTML = `
           <div class="box-title">
-            <span>🪙 Collect Your Return Change</span>
+            <span>🪙 Calculate &amp; Collect Return Change</span>
             <span style="color:var(--gold);">Paid ₹${paid} − Bill ₹${bill}</span>
           </div>
-          <p style="font-size:0.92rem; color:#cbd5e1; margin-top:0;">
-            Tap the notes &amp; coins you should get back from the shopkeeper:
+
+          <div class="calc-input-row">
+            <label for="changeInput">1) How much change should you get back? (₹)</label>
+            <input
+              id="changeInput"
+              class="rupee-input"
+              type="number"
+              inputmode="numeric"
+              placeholder="?"
+              value="${typedChangeValue}"
+              oninput="typedChangeValue = this.value"
+            />
+          </div>
+
+          <p style="font-size:0.9rem; color:#cbd5e1; margin:4px 0 6px;">
+            2) Now tap the notes &amp; coins to make that exact amount (no auto-calculator!):
           </p>
           <div class="money-tray">
             ${DENOMINATIONS.filter(d => d.val <= paid).map(d => `
               <button class="note-btn ${d.cls}" onclick="addChangeDenom(${d.val})">+ ${d.label}</button>
             `).join("")}
           </div>
-          <div style="margin-top:14px; padding:12px; background:#0b1120; border-radius:12px; border:1px solid #374151;">
-            <div style="font-size:0.85rem; color:#9ca3af;">Change You Claimed Back:</div>
-            <div style="font-size:1.35rem; font-weight:900; color:var(--cyan); margin-top:4px;">
-              ₹${builtChange} ${changeNotes.length ? `(${changeNotes.map(n => "₹" + n).join(" + ")})` : ""}
+
+          <div style="margin-top:12px; padding:10px 12px; background:#0b1120; border-radius:12px; border:1px solid #374151;">
+            <div style="font-size:0.82rem; color:#9ca3af;">Notes &amp; Coins You Picked (Add them up yourself!):</div>
+            <div class="picked-chips">
+              ${changeNotes.length
+                ? changeNotes.map(n => `<span class="picked-chip">${n >= 10 ? "💵" : "🪙"} ₹${n}</span>`).join("")
+                : `<span style="color:#64748b; font-size:0.88rem;">Tap notes/coins above...</span>`}
             </div>
           </div>
         `;
 
         counterMath.innerHTML = `
-          <strong>Change Formula:</strong><br/>
-          Cash Paid (<strong>₹${paid}</strong>) − Bill MRP (<strong>₹${bill}</strong>) = <strong>?</strong>
+          <strong>Your Subtraction Challenge:</strong><br/>
+          Cash Handed Over = <strong>₹${paid}</strong><br/>
+          Total Bill MRP = <strong>₹${bill}</strong><br/>
+          <span style="color:var(--cyan);">Subtract ₹${paid} − ₹${bill} in your head!</span>
         `;
 
-        hintBox.textContent = `💡 Hint: Subtract ₹${paid} − ₹${bill} = ₹${expectedChange}. Tap notes/coins that add up to ₹${expectedChange}!`;
+        hintBox.textContent = bill % 10 === 0
+          ? `💡 Strategy Hint: Count up by tens from ₹${bill} to ₹${paid}!`
+          : `💡 Strategy Hint (Count-Up Trick): First count up from ₹${bill} to ₹${nextTen}, then count up from ₹${nextTen} to ₹${paid}, and add both parts!`;
 
         actionRow.innerHTML = `
-          <button class="btn btn-primary" onclick="verifyChange()">✅ Confirm ₹${builtChange} Change</button>
-          <button class="btn btn-secondary" onclick="clearChange()">Clear Change</button>
-          <button class="btn btn-hint" onclick="toggleHint()">💡 Math Hint</button>
+          <button class="btn btn-primary" onclick="verifyChange()">✅ Check My Calculation</button>
+          <button class="btn btn-secondary" onclick="clearChange()">Clear Notes/Coins</button>
+          <button class="btn btn-hint" onclick="toggleHint()">💡 Subtraction Trick</button>
         `;
       }
     }
@@ -703,13 +775,13 @@
       if (bill > lvl.wallet) {
         playTone(200, "sawtooth", 0.25);
         document.getElementById("feedbackBanner").textContent =
-          `🚫 Over budget! Your bill is ₹${bill}, which is more than your ₹${lvl.wallet} wallet.`;
+          `🚫 Over budget! Add the MRPs again—your basket costs more than ₹${lvl.wallet}.`;
         return;
       }
       if (lvl.wallet - bill < lvl.minSavings) {
         playTone(200, "sawtooth", 0.25);
         document.getElementById("feedbackBanner").textContent =
-          `💰 Keep at least ₹${lvl.minSavings} in savings! Try swapping for a cheaper item.`;
+          `💰 Too close to ₹${lvl.wallet}! Keep at least ₹${lvl.minSavings} unspent by swapping an item.`;
         return;
       }
 
@@ -719,7 +791,7 @@
       document.getElementById("hintBox").classList.remove("visible");
       playTone(620, "sine", 0.18);
       document.getElementById("feedbackBanner").textContent =
-        `Great basket (₹${bill})! Now tap note(s) from your wallet to pay the shopkeeper.`;
+        `Nice addition! Your total bill is ₹${bill}. Now tap note(s) from your wallet to pay.`;
       renderAll();
     }
 
@@ -731,7 +803,6 @@
 
     function addPaymentNote(noteIdx) {
       const lvl = LEVELS[currentIdx];
-      // Prevent adding the same physical note twice
       if (paidNotes.length >= lvl.notes.length) return;
       paidNotes.push(lvl.notes[noteIdx]);
       playTone(580, "triangle", 0.14);
@@ -751,17 +822,18 @@
       if (paid < bill) {
         playTone(200, "sawtooth", 0.24);
         document.getElementById("feedbackBanner").textContent =
-          `⚠️ ₹${paid} is not enough to pay a ₹${bill} bill! Tap a note first.`;
+          `⚠️ Those notes are not enough to cover a ₹${bill} bill! Tap a note from your wallet first.`;
         return;
       }
 
       phase = 3;
       changeNotes = [];
+      typedChangeValue = "";
       showHint = false;
       document.getElementById("hintBox").classList.remove("visible");
       playTone(660, "sine", 0.18);
       document.getElementById("feedbackBanner").textContent =
-        `You handed over ₹${paid} for a ₹${bill} bill. Now tap the exact change you should get back!`;
+        `You paid ₹${paid} for a ₹${bill} bill. Calculate ₹${paid} − ₹${bill}, type the answer, and pick the notes/coins!`;
       renderAll();
     }
 
@@ -781,14 +853,29 @@
       const bill = getBillTotal();
       const paid = getPaidTotal();
       const expected = paid - bill;
-      const claimed = getChangeBuiltTotal();
+      const typedNum = Number(typedChangeValue);
+      const notesSum = getChangeBuiltTotal();
 
-      if (claimed !== expected) {
+      if (typedChangeValue.trim() === "" || isNaN(typedNum)) {
+        playTone(200, "sawtooth", 0.22);
+        document.getElementById("feedbackBanner").textContent =
+          "✏️ Type your subtraction answer (₹) in Step 1 before checking!";
+        return;
+      }
+
+      if (typedNum !== expected) {
         playTone(200, "sawtooth", 0.26);
         document.getElementById("feedbackBanner").textContent =
-          claimed < expected
-            ? `❌ Too little change! You claimed ₹${claimed}, so the shopkeeper still owes you more.`
-            : `❌ Too much change! ₹${paid} − ₹${bill} is less than ₹${claimed}. Clear and recount!`;
+          typedNum < expected
+            ? `❌ ₹${typedNum} is too small! Subtract ₹${paid} − ₹${bill} carefully (try the Subtraction Trick button).`
+            : `❌ ₹${typedNum} is too large! ₹${paid} − ₹${bill} is smaller than ₹${typedNum}.`;
+        return;
+      }
+
+      if (notesSum !== expected) {
+        playTone(200, "sawtooth", 0.26);
+        document.getElementById("feedbackBanner").textContent =
+          `✅ Your subtraction (₹${expected}) is RIGHT! Now check your notes & coins—they don't add up to ₹${expected} yet.`;
         return;
       }
 
@@ -800,7 +887,7 @@
       setTimeout(() => playTone(880, "sine", 0.35), 150);
 
       document.getElementById("summaryText").textContent =
-        `Paid ₹${paid} − Bill ₹${bill} = ₹${expected} Change Back!`;
+        `Spot on! ₹${paid} − ₹${bill} = ₹${expected} Return Change!`;
       document.getElementById("recapText").textContent = LEVELS[currentIdx].recap;
       document.getElementById("nextLevelBtn").textContent =
         currentIdx < LEVELS.length - 1 ? "Next Shop ➡️" : "Play Again 🔄";
