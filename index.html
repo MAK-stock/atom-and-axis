@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Atom & Axis — Interactive Maths & Science learning games for Grades 3–5." />
+  <title>Atom &amp; Axis | Grades 3–5 Maths &amp; Science Games</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-mid: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --cyan: #38bdf8;
+      --purple: #a78bfa;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, #090d16 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      flex: 1;
+    }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+    .logo-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .logo-sub {
+      font-size: 0.8rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .star-counter {
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .parent-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .parent-btn:hover { border-color: var(--cyan); color: white; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0;
+      color: #cbd5e1;
+      max-width: 600px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+    .grade-pill {
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .install-btn {
+      display: none;
+      background: var(--cyan);
+      color: #082f49;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: #cbd5e1;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: white;
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .game-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--cyan);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .subject-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+    .tag-maths { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .tag-science { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
+    .game-stars {
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 0.92rem;
+    }
+    .game-icon {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+    .game-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+    }
+    .topic-line {
+      font-size: 0.85rem;
+      color: var(--green);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .game-desc {
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+    .play-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 13px;
+      border-radius: 14px;
+      transition: opacity 0.15s;
+    }
+    .play-link:hover { opacity: 0.92; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px 16px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    footer button {
+      background: none;
+      border: none;
+      color: var(--cyan);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    /* Parental Gate & Parent Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border: 2px solid var(--cyan);
+      border-radius: 22px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .modal-card h3 { margin-top: 0; font-size: 1.35rem; color: var(--cyan); }
+    .gate-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg-dark);
+      color: white;
+      font-size: 1.1rem;
+      margin: 12px 0;
+      text-align: center;
+      font-weight: 800;
+    }
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .m-btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .m-primary { background: var(--cyan); color: #082f49; }
+    .m-danger { background: #ef4444; color: white; }
+    .m-close { background: #475569; color: white; }
+    .policy-box {
+      background: var(--bg-dark);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 12px 0;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <div class="logo-group">
+        <div class="logo-badge">⚛️</div>
+        <div>
+          <div class="logo-title">Atom &amp; Axis</div>
+          <div class="logo-sub">Interactive Maths &amp; Science Lab</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <div class="star-counter" id="totalStarsBadge">⭐ 0 Total Stars</div>
+        <button class="parent-btn" onclick="openParentGate()">🔒 Parents &amp; Privacy</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="grade-pill">Grades 3 – 5 • Learn by Doing</div>
+        <h1>Play with Maths &amp; Science, Don't Just Memorize It!</h1>
+        <p>
+          Mix alien potions, rescue sky creatures, repair clockwork towers, glide across canyons, and pilot a deep-sea submarine—every move powered by real Maths &amp; Science concepts.
+        </p>
+      </div>
+      <button class="install-btn" id="installAppBtn">📲 Install App</button>
+    </section>
+
+    <div class="filter-bar">
+      <button class="tab-btn active" onclick="filterGames('all', this)">🌟 All Games (5)</button>
+      <button class="tab-btn" onclick="filterGames('maths', this)">📐 Maths Games (3)</button>
+      <button class="tab-btn" onclick="filterGames('science', this)">🔬 Science Games (2)</button>
+    </div>
+
+    <main class="games-grid" id="gamesGrid">
+      <!-- Game 1 -->
+      <article class="game-card" data-subject="maths">
+        <div>
+          <div class="card-top">
+            <span class="subject-tag tag-maths">Maths</span>
+            <span class="game-stars" id="stars-potion">⭐ 0 / 15</span>
+          </div>
+          <div class="game-icon">🧪</div>
+          <h2>Potion Fraction Foundry</h2>
+          <div class="topic-line">Topic: Fractions &amp; Equivalent Parts</div>
+          <p class="game-desc">
+            Combine unlabeled fraction flasks (1/2, 1/3, 1/4, 1/6, 1/8) to fill the alchemy vat to the exact target line without overflowing!
+          </p>
+        </div>
+        <a class="play-link" href="./games/potion-fraction-foundry/index.html">Play Game ➡️</a>
+      </article>
+
+      <!-- Game 2 -->
+      <article class="game-card" data-subject="maths">
+        <div>
+          <div class="card-top">
+            <span class="subject-tag tag-maths">Maths</span>
+            <span class="game-stars" id="stars-island">⭐ 0 / 15</span>
+          </div>
+          <div class="game-icon">🏝️</div>
+          <h2>Sky-Island Sanctuary</h2>
+          <div class="topic-line">Topic: Area &amp; Perimeter</div>
+          <p class="game-desc">
+            Plant grass meadows for endangered sky creatures that match both the required floor Area and outer fence Perimeter.
+          </p>
+        </div>
+        <a class="play-link" href="./games/sky-island-sanctuary/index.html">Play Game ➡️</a>
+      </article>
+
+      <!-- Game 3 -->
+      <article class="game-card" data-subject="maths">
+        <div>
+          <div class="card-top">
+            <span class="subject-tag tag-maths">Maths</span>
+            <span class="game-stars" id="stars-clock">⭐ 0 / 15</span>
+          </div>
+          <div class="game-icon">⚙️</div>
+          <h2>Clockwork Kaleidoscope</h2>
+          <div class="topic-line">Topic: Multiplication, Factors &amp; Symmetry</div>
+          <p class="game-desc">
+            Pick the missing gear factor to ring the tower bells and reflect crystal patterns across a vertical mirror axis.
+          </p>
+        </div>
+        <a class="play-link" href="./games/clockwork-kaleidoscope/index.html">Play Game ➡️</a>
+      </article>
+
+      <!-- Game 4 -->
+      <article class="game-card" data-subject="science">
+        <div>
+          <div class="card-top">
+            <span class="subject-tag tag-science">Science</span>
+            <span class="game-stars" id="stars-canyon">⭐ 0 / 15</span>
+          </div>
+          <div class="game-icon">🛷</div>
+          <h2>Cargo Glider Canyon</h2>
+          <div class="topic-line">Topic: Gravity, Forces &amp; Friction</div>
+          <p class="game-desc">
+            Swap track surfaces between slippery Ice, Wood, and high-friction Sand so your cargo sled stops softly inside Camp.
+          </p>
+        </div>
+        <a class="play-link" href="./games/cargo-glider-canyon/index.html">Play Game ➡️</a>
+      </article>
+
+      <!-- Game 5 -->
+      <article class="game-card" data-subject="science">
+        <div>
+          <div class="card-top">
+            <span class="subject-tag tag-science">Science</span>
+            <span class="game-stars" id="stars-sub">⭐ 0 / 15</span>
+          </div>
+          <div class="game-icon">🤿</div>
+          <h2>Robo-Sub Deep Sea Rescue</h2>
+          <div class="topic-line">Topic: Circuits &amp; States of Matter</div>
+          <p class="game-desc">
+            Bridge broken thruster wires using electrical conductors and heat or freeze water into Steam, Liquid, or Ice to rescue sea life.
+          </p>
+        </div>
+        <a class="play-link" href="./games/robo-sub-rescue/index.html">Play Game ➡️</a>
+      </article>
+    </main>
+  </div>
+
+  <footer>
+    © 2026 Atom &amp; Axis • 100% Kid-Safe • Zero Personal Data Collected •
+    <button onclick="openParentGate()">Parent Zone &amp; Privacy Policy</button>
+  </footer>
+
+  <!-- Parental Gate Modal -->
+  <div class="modal-overlay" id="gateModal">
+    <div class="modal-card">
+      <h3>🔒 Adult Verification (Parental Gate)</h3>
+      <p style="color:#cbd5e1; font-size:0.95rem;">
+        Please solve this adult math check to access Parent Settings &amp; Privacy Information:
+      </p>
+      <div id="gateQuestion" style="font-size:1.35rem; font-weight:900; color:var(--gold); text-align:center;"></div>
+      <input type="number" class="gate-input" id="gateAnswer" placeholder="Enter answer" />
+      <div id="gateError" style="color:#f87171; font-size:0.85rem; min-height:20px; text-align:center;"></div>
+      <div class="modal-btns">
+        <button class="m-btn m-close" onclick="closeModals()">Cancel</button>
+        <button class="m-btn m-primary" onclick="verifyGate()">Unlock Parent Zone</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Dashboard & Privacy Policy Modal -->
+  <div class="modal-overlay" id="parentModal">
+    <div class="modal-card">
+      <h3>👨‍👩‍👧 Atom &amp; Axis — Parent Zone</h3>
+      <div class="policy-box">
+        <strong>Child-Safe Privacy Policy:</strong><br/>
+        • <strong>Zero Data Collection:</strong> Atom &amp; Axis does not collect names, emails, phone numbers, locations, or photos from children.<br/>
+        • <strong>Local Device Storage Only:</strong> Earned stars are saved strictly inside this browser's local storage and are never transmitted to any external server.<br/>
+        • <strong>No Behavioral Ads or Trackers:</strong> This platform runs 100% free of third-party ad trackers.
+      </div>
+      <div class="modal-btns">
+        <button class="m-btn m-danger" onclick="resetAllProgress()">🗑️ Reset All Stars</button>
+        <button class="m-btn m-close" onclick="closeModals()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load star counts from all 5 games
+    function refreshStars() {
+      const sPotion = Number(localStorage.getItem("aa_potion_stars") || 0);
+      const sIsland = Number(localStorage.getItem("aa_island_stars") || 0);
+      const sClock  = Number(localStorage.getItem("aa_clock_stars") || 0);
+      const sCanyon = Number(localStorage.getItem("aa_canyon_stars") || 0);
+      const sSub    = Number(localStorage.getItem("aa_sub_stars") || 0);
+
+      document.getElementById("stars-potion").textContent = `⭐ ${sPotion} / 15`;
+      document.getElementById("stars-island").textContent = `⭐ ${sIsland} / 15`;
+      document.getElementById("stars-clock").textContent  = `⭐ ${sClock} / 15`;
+      document.getElementById("stars-canyon").textContent = `⭐ ${sCanyon} / 15`;
+      document.getElementById("stars-sub").textContent    = `⭐ ${sSub} / 15`;
+
+      const total = sPotion + sIsland + sClock + sCanyon + sSub;
+      document.getElementById("totalStarsBadge").textContent = `⭐ ${total} Total Stars`;
+    }
+
+    function filterGames(subject, btnEl) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+
+      document.querySelectorAll(".game-card").forEach(card => {
+        if (subject === "all" || card.dataset.subject === subject) {
+          card.style.display = "flex";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+
+    // Parental Gate Logic
+    let expectedGateAnswer = 0;
+    function openParentGate() {
+      const a = Math.floor(Math.random() * 8) + 12; // 12..19
+      const b = Math.floor(Math.random() * 4) + 3;  // 3..6
+      const c = Math.floor(Math.random() * 9) + 4;  // 4..12
+      expectedGateAnswer = a * b + c;
+      document.getElementById("gateQuestion").textContent = `What is (${a} × ${b}) + ${c}?`;
+      document.getElementById("gateAnswer").value = "";
+      document.getElementById("gateError").textContent = "";
+      document.getElementById("gateModal").classList.add("open");
+    }
+
+    function verifyGate() {
+      const val = Number(document.getElementById("gateAnswer").value);
+      if (val === expectedGateAnswer) {
+        document.getElementById("gateModal").classList.remove("open");
+        document.getElementById("parentModal").classList.add("open");
+      } else {
+        document.getElementById("gateError").textContent = "Incorrect answer. Please try again.";
+      }
+    }
+
+    function resetAllProgress() {
+      ["aa_potion_stars", "aa_island_stars", "aa_clock_stars", "aa_canyon_stars", "aa_sub_stars"]
+        .forEach(k => localStorage.removeItem(k));
+      refreshStars();
+      closeModals();
+    }
+
+    function closeModals() {
+      document.getElementById("gateModal").classList.remove("open");
+      document.getElementById("parentModal").classList.remove("open");
+    }
+
+    // Register Offline PWA Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Handle "Install App" prompt on Android / Chrome / Edge
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      btn.style.display = "inline-block";
+      btn.onclick = async () => {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        btn.style.display = "none";
+      };
+    });
+
+    refreshStars();
+    window.addEventListener("focus", refreshStars);
+  </script>
+</body>
+</html>
