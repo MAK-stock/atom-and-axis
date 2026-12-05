@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sky-Island Sanctuary | Atom & Axis</title>
+  <style>
+    :root {
+      --bg-sky: #0c4a6e;
+      --bg-deep: #082f49;
+      --panel: #1e293b;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --grass: #22c55e;
+      --grass-dark: #15803d;
+      --fence: #d97706;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0284c7 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel);
+      border: 2px solid #334155;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { margin: 2px 0 0; font-size: 1.45rem; }
+    .stats { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      background: #0f172a;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid #334155;
+    }
+    .mission-box {
+      background: #0f172a;
+      border-left: 5px solid var(--green);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mission-text { font-size: 1.05rem; line-height: 1.4; max-width: 520px; }
+    .goal-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .goal-pill {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      border: 2px solid;
+    }
+    .goal-area { background: rgba(52, 211, 153, 0.15); color: var(--green); border-color: var(--green); }
+    .goal-perim { background: rgba(251, 191, 36, 0.15); color: var(--gold); border-color: var(--gold); }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .arena { grid-template-columns: 1fr; } }
+
+    .island-board {
+      background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+      border: 3px solid #38bdf8;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 1 / 1;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 8px;
+      border-radius: 14px;
+    }
+    .cell {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: transform 0.1s, background 0.15s;
+      border: 2px solid transparent;
+    }
+    .cell:hover { background: rgba(255, 255, 255, 0.25); }
+    .cell.grass {
+      background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+      box-shadow: inset 0 -3px 0 #15803d;
+    }
+    .cell.fence-top { border-top: 5px solid #fbbf24; }
+    .cell.fence-bottom { border-bottom: 5px solid #fbbf24; }
+    .cell.fence-left { border-left: 5px solid #fbbf24; }
+    .cell.fence-right { border-right: 5px solid #fbbf24; }
+    .cell.hint-glow {
+      outline: 2px dashed #fde047;
+      outline-offset: -3px;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .meter-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .status-ok { color: var(--green); }
+    .status-no { color: #94a3b8; }
+    .status-over { color: #f87171; }
+
+    .feedback-banner {
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      font-weight: 600;
+      line-height: 1.4;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-check { background: var(--green); color: #064e3b; flex: 1; font-size: 1.05rem; }
+    .btn-reset { background: #475569; color: white; }
+    .btn-hint { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      border-radius: 24px;
+      max-width: 480px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .modal-card h2 { color: var(--green); margin-top: 0; font-size: 1.6rem; }
+    .recap-box {
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 14px;
+      margin: 16px 0;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      border: 1px solid #334155;
+    }
+    .btn-next {
+      background: var(--green);
+      color: #064e3b;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 3–5 Maths</div>
+        <h1>🏝️ Sky-Island Sanctuary</h1>
+      </div>
+      <div class="stats">
+        <div class="pill" id="levelPill">Level 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0</div>
+      </div>
+    </header>
+
+    <div class="mission-box">
+      <div class="mission-text" id="missionText">
+        Tap sky tiles to plant grass! Build a habitat matching both the Area and Fence Perimeter.
+      </div>
+      <div class="goal-badges">
+        <div class="goal-pill goal-area" id="goalAreaPill">🟩 Area: 6</div>
+        <div class="goal-pill goal-perim" id="goalPerimPill">🪵 Perimeter: 10</div>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="island-board">
+        <div class="grid-container" id="grid"></div>
+      </div>
+
+      <div class="side-panel">
+        <div class="meter-card">
+          <div class="meter-row">
+            <span>🟩 Grass Tiles (Area):</span>
+            <span id="curArea" class="status-no">0 / 6</span>
+          </div>
+          <div class="meter-row">
+            <span>🪵 Outer Fence (Perimeter):</span>
+            <span id="curPerim" class="status-no">0 / 10</span>
+          </div>
+          <div class="meter-row">
+            <span>🏝️ Connected Island:</span>
+            <span id="curConnected" class="status-no">Empty</span>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="feedbackBanner">
+          Tap tiles on the blue sky grid to grow grass. Golden fences automatically wrap the outside edge!
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-check" onclick="checkHabitat()">🐾 Rescue Creature</button>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-reset" onclick="clearGrid()">🔄 Clear Island</button>
+          <button class="btn btn-hint" onclick="toggleHint()">💡 Hint Shape</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept Recap Modal -->
+  <div class="modal-overlay" id="recapModal">
+    <div class="modal-card">
+      <h2>🎉 Sanctuary Complete!</h2>
+      <p id="summaryFormula" style="font-size: 1.2rem; font-weight: 700;"></p>
+      <div class="recap-box" id="conceptRecap"></div>
+      <button class="btn btn-next" id="nextLevelBtn" onclick="nextLevel()">Next Level ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const GRID_SIZE = 8;
+    const LEVELS = [
+      {
+        creature: "🐣 Cloud Chick",
+        area: 6,
+        perim: 10,
+        mission: "Build a cozy 2 × 3 meadow for the Cloud Chick (Area 6, Perimeter 10).",
+        hintCoords: [[2,2],[2,3],[2,4],[3,2],[3,3],[3,4]],
+        recap: "A 2 × 3 rectangle has Area = 2 × 3 = 6 grass tiles, and Perimeter = 2 + 3 + 2 + 3 = 10 fence edges!"
+      },
+      {
+        creature: "🦊 Star Fox",
+        area: 12,
+        perim: 14,
+        mission: "Star Fox needs 12 grass tiles, but you only have 14 fence posts! (Hint: 2×6 uses 16 fences—try a squarer shape!)",
+        hintCoords: [[2,2],[2,3],[2,4],[2,5],[3,2],[3,3],[3,4],[3,5],[4,2],[4,3],[4,4],[4,5]],
+        recap: "Both 2×6 and 3×4 have an Area of 12, but 3×4 is more compact so its Perimeter is only 3 + 4 + 3 + 4 = 14!"
+      },
+      {
+        creature: "🐢 Wind Turtle",
+        area: 9,
+        perim: 12,
+        mission: "Build a perfect square sanctuary for Wind Turtle (Area 9, Perimeter 12).",
+        hintCoords: [[2,2],[2,3],[2,4],[3,2],[3,3],[3,4],[4,2],[4,3],[4,4]],
+        recap: "A 3 × 3 square has Area = 3 × 3 = 9 tiles and Perimeter = 4 sides × 3 = 12 fence edges!"
+      },
+      {
+        creature: "🦄 Mist Pony",
+        area: 8,
+        perim: 12,
+        mission: "Mist Pony needs 8 grass tiles and exactly 12 fence edges.",
+        hintCoords: [[2,2],[2,3],[2,4],[2,5],[3,2],[3,3],[3,4],[3,5]],
+        recap: "A 2 × 4 meadow gives Area = 2 × 4 = 8 tiles and Perimeter = 2 + 4 + 2 + 4 = 12!"
+      },
+      {
+        creature: "🐉 Sky Dragon",
+        area: 10,
+        perim: 14,
+        mission: "Master Builder Challenge: Craft a 10-tile habitat with Perimeter 14 (rectangles or L-shapes both work!).",
+        hintCoords: [[2,2],[2,3],[2,4],[2,5],[2,6],[3,2],[3,3],[3,4],[3,5],[3,6]],
+        recap: "Even different shapes can share the same Area (10) and Perimeter (14)—counting outer edges always gives the exact Perimeter!"
+      }
+    ];
+
+    let currentLevel = 0;
+    let board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+    let stars = Number(localStorage.getItem("aa_island_stars") || 0);
+    let showHint = false;
+
+    function playTone(freq, type = "sine", duration = 0.16) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function loadLevel(idx) {
+      currentLevel = idx;
+      showHint = false;
+      board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      const lvl = LEVELS[idx];
+
+      document.getElementById("levelPill").textContent = `Level ${idx + 1} / ${LEVELS.length}`;
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      document.getElementById("missionText").textContent = lvl.mission;
+      document.getElementById("goalAreaPill").textContent = `🟩 Area: ${lvl.area}`;
+      document.getElementById("goalPerimPill").textContent = `🪵 Perimeter: ${lvl.perim}`;
+      document.getElementById("feedbackBanner").textContent =
+        `Tap sky tiles to build ${lvl.creature}'s meadow!`;
+
+      renderGrid();
+    }
+
+    function toggleCell(r, c) {
+      board[r][c] = !board[r][c];
+      playTone(board[r][c] ? 520 : 340, "triangle", 0.12);
+      renderGrid();
+    }
+
+    function isConnected(areaCount) {
+      if (areaCount === 0) return false;
+      let start = null;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (board[r][c]) { start = [r, c]; break; }
+        }
+        if (start) break;
+      }
+      const visited = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      const queue = [start];
+      visited[start[0]][start[1]] = true;
+      let count = 0;
+      while (queue.length) {
+        const [r, c] = queue.shift();
+        count++;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && board[nr][nc] && !visited[nr][nc]) {
+            visited[nr][nc] = true;
+            queue.push([nr, nc]);
+          }
+        });
+      }
+      return count === areaCount;
+    }
+
+    function renderGrid() {
+      const gridEl = document.getElementById("grid");
+      gridEl.innerHTML = "";
+      const lvl = LEVELS[currentLevel];
+      let area = 0;
+      let perim = 0;
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const active = board[r][c];
+
+          if (showHint && lvl.hintCoords.some(([hr, hc]) => hr === r && hc === c)) {
+            cell.classList.add("hint-glow");
+          }
+
+          if (active) {
+            area++;
+            cell.classList.add("grass");
+            // Check 4 neighbors to draw outer perimeter fences
+            if (r === 0 || !board[r - 1][c]) { perim++; cell.classList.add("fence-top"); }
+            if (r === GRID_SIZE - 1 || !board[r + 1][c]) { perim++; cell.classList.add("fence-bottom"); }
+            if (c === 0 || !board[r][c - 1]) { perim++; cell.classList.add("fence-left"); }
+            if (c === GRID_SIZE - 1 || !board[r][c + 1]) { perim++; cell.classList.add("fence-right"); }
+          }
+
+          cell.onclick = () => toggleCell(r, c);
+          gridEl.appendChild(cell);
+        }
+      }
+
+      const connected = isConnected(area);
+      const areaEl = document.getElementById("curArea");
+      const perimEl = document.getElementById("curPerim");
+      const connEl = document.getElementById("curConnected");
+
+      areaEl.textContent = `${area} / ${lvl.area}`;
+      areaEl.className = area === lvl.area ? "status-ok" : area > lvl.area ? "status-over" : "status-no";
+
+      perimEl.textContent = `${perim} / ${lvl.perim}`;
+      perimEl.className = perim === lvl.perim ? "status-ok" : perim > lvl.perim ? "status-over" : "status-no";
+
+      connEl.textContent = area === 0 ? "Empty" : connected ? "Yes (1 Piece)" : "Split Islands!";
+      connEl.className = connected ? "status-ok" : "status-over";
+    }
+
+    function checkHabitat() {
+      const lvl = LEVELS[currentLevel];
+      let area = 0, perim = 0;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (board[r][c]) {
+            area++;
+            if (r === 0 || !board[r - 1][c]) perim++;
+            if (r === GRID_SIZE - 1 || !board[r + 1][c]) perim++;
+            if (c === 0 || !board[r][c - 1]) perim++;
+            if (c === GRID_SIZE - 1 || !board[r][c + 1]) perim++;
+          }
+        }
+      }
+
+      if (!isConnected(area)) {
+        playTone(200, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          "⚠️ All grass tiles must touch side-by-side to form ONE connected island!";
+        return;
+      }
+      if (area !== lvl.area) {
+        playTone(200, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          `🟩 Area check: You planted ${area} grass tiles, but ${lvl.creature} needs exactly ${lvl.area}.`;
+        return;
+      }
+      if (perim !== lvl.perim) {
+        playTone(200, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          `🪵 Perimeter check: Your outer fence has ${perim} edges, but the goal is ${lvl.perim}. Try reshaping!`;
+        return;
+      }
+
+      // Success!
+      stars += 3;
+      localStorage.setItem("aa_island_stars", stars);
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      playTone(660, "sine", 0.25);
+      setTimeout(() => playTone(880, "sine", 0.35), 140);
+
+      document.getElementById("summaryFormula").textContent =
+        `${lvl.creature} Rescued! Area = ${lvl.area} | Perimeter = ${lvl.perim}`;
+      document.getElementById("conceptRecap").textContent = lvl.recap;
+      document.getElementById("nextLevelBtn").textContent =
+        currentLevel < LEVELS.length - 1 ? "Next Level ➡️" : "Play Again 🔄";
+      document.getElementById("recapModal").classList.add("open");
+    }
+
+    function clearGrid() {
+      board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      playTone(280, "sine", 0.15);
+      renderGrid();
+      document.getElementById("feedbackBanner").textContent = "Island cleared! Tap tiles to build again.";
+    }
+
+    function toggleHint() {
+      showHint = !showHint;
+      renderGrid();
+    }
+
+    function nextLevel() {
+      document.getElementById("recapModal").classList.remove("open");
+      loadLevel((currentLevel + 1) % LEVELS.length);
+    }
+
+    loadLevel(0);
+  </script>
+</body>
+</html>
