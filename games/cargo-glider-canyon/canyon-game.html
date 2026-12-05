@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cargo Glider Canyon | Atom & Axis</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel: #1e293b;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e3a5f 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 940px;
+      background: var(--panel);
+      border: 2px solid #334155;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { margin: 2px 0 0; font-size: 1.45rem; }
+    .stats { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      background: var(--bg-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid #334155;
+    }
+    .mission-box {
+      background: var(--bg-dark);
+      border-left: 5px solid var(--accent);
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mission-text { font-size: 1.02rem; line-height: 1.4; max-width: 600px; }
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .surf-tag {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .tag-ice { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .tag-wood { background: rgba(217, 119, 6, 0.25); color: #fcd34d; }
+    .tag-sand { background: rgba(245, 158, 11, 0.25); color: #fdba74; }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #0b1324;
+      border: 2px solid #334155;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    .track-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .seg-card {
+      background: var(--bg-dark);
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .seg-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .seg-card.locked {
+      border-style: dashed;
+      border-color: #334155;
+      cursor: default;
+      opacity: 0.85;
+    }
+    .seg-card.locked:hover { transform: none; }
+    .seg-label { font-size: 0.78rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+    .seg-value { font-size: 1.05rem; font-weight: 800; margin-top: 4px; }
+
+    .feedback-banner {
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg-dark);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      margin-bottom: 12px;
+    }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-launch { background: var(--green); color: #064e3b; flex: 1; font-size: 1.08rem; }
+    .btn-reset { background: #475569; color: white; }
+    .btn-hint { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      border-radius: 24px;
+      max-width: 490px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+    .modal-card h2 { color: var(--green); margin-top: 0; font-size: 1.6rem; }
+    .recap-box {
+      background: var(--bg-dark);
+      padding: 16px;
+      border-radius: 14px;
+      margin: 16px 0;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      border: 1px solid #334155;
+    }
+    .btn-next {
+      background: var(--green);
+      color: #064e3b;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 3–5 Science</div>
+        <h1>🛷 Cargo Glider Canyon</h1>
+      </div>
+      <div class="stats">
+        <div class="pill" id="levelPill">Level 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0</div>
+      </div>
+    </header>
+
+    <div class="mission-box">
+      <div class="mission-text" id="missionText">
+        Tap track sections below to swap surfaces! Use Gravity on slopes and Friction to stop safely inside the Camp Zone.
+      </div>
+      <div class="legend">
+        <span class="surf-tag tag-ice">❄️ Ice: Low Friction</span>
+        <span class="surf-tag tag-wood">🪵 Wood: Medium</span>
+        <span class="surf-tag tag-sand">🏜️ Sand: High Braking</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="trackCanvas" width="880" height="310"></canvas>
+    </div>
+
+    <div class="track-selector" id="trackSelector"></div>
+
+    <div class="feedback-banner" id="feedbackBanner">
+      Tap any unlocked track section to cycle between Ice, Wood, and Sand, then press Launch Sled!
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-launch" id="launchBtn" onclick="launchSled()">🚀 Launch Cargo Sled</button>
+      <button class="btn btn-reset" onclick="resetSled()">🔄 Reset Sled</button>
+      <button class="btn btn-hint" onclick="toggleHint()">💡 Force Arrows</button>
+    </div>
+  </div>
+
+  <!-- Concept Recap Modal -->
+  <div class="modal-overlay" id="recapModal">
+    <div class="modal-card">
+      <h2>📦 Safe Delivery!</h2>
+      <p id="deliverySummary" style="font-size: 1.15rem; font-weight: 800;"></p>
+      <div class="recap-box" id="conceptRecap"></div>
+      <button class="btn btn-next" id="nextLevelBtn" onclick="nextLevel()">Next Canyon ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const SURFACES = {
+      ice:  { name: "❄️ Ice",  friction: 0.015, color: "#38bdf8", top: "#bae6fd", desc: "Very slippery" },
+      wood: { name: "🪵 Wood", friction: 0.075, color: "#b45309", top: "#fbbf24", desc: "Medium grip" },
+      sand: { name: "🏜️ Sand", friction: 0.195, color: "#d97706", top: "#fed7aa", desc: "Strong brakes" }
+    };
+    const CYCLE = ["ice", "wood", "sand"];
+
+    // 4 segments across x: [40..240], [240..440], [440..640], [640..840]
+    // Each segment has startY, endY, default surface, locked flag, and ideal hint surface
+    const LEVELS = [
+      {
+        mission: "Canyon 1: Gravity pulls the sled down the steep hill! Set the flat landing zone to brake before the cliff.",
+        campSeg: 3,
+        segments: [
+          { x1: 40,  y1: 70,  x2: 240, y2: 210, surface: "ice",  locked: true,  ideal: "ice" },
+          { x1: 240, y1: 210, x2: 440, y2: 210, surface: "wood", locked: false, ideal: "wood" },
+          { x1: 440, y1: 210, x2: 640, y2: 210, surface: "ice",  locked: false, ideal: "wood" },
+          { x1: 640, y1: 210, x2: 840, y2: 210, surface: "ice",  locked: false, ideal: "sand" }
+        ],
+        recap: "Gravity accelerated the sled down the ramp, while rough Sand created high friction—converting motion energy into heat to stop safely!"
+      },
+      {
+        mission: "Canyon 2: A long flat ice plain separates the ramp from Camp! Keep friction low in the middle, then brake at the end.",
+        campSeg: 3,
+        segments: [
+          { x1: 40,  y1: 85,  x2: 240, y2: 215, surface: "wood", locked: true,  ideal: "wood" },
+          { x1: 240, y1: 215, x2: 440, y2: 215, surface: "sand", locked: false, ideal: "ice" },
+          { x1: 440, y1: 215, x2: 640, y2: 215, surface: "sand", locked: false, ideal: "ice" },
+          { x1: 640, y1: 215, x2: 840, y2: 215, surface: "ice",  locked: false, ideal: "sand" }
+        ],
+        recap: "On slippery Ice, friction is tiny—so an object in motion keeps gliding! High-friction Sand is only placed at the very end to stop."
+      },
+      {
+        mission: "Canyon 3 (Uphill Climb!): The sled must glide UP a hill in Segment 3 to reach the high cliff camp!",
+        campSeg: 3,
+        segments: [
+          { x1: 40,  y1: 60,  x2: 240, y2: 235, surface: "wood", locked: false, ideal: "ice" },
+          { x1: 240, y1: 235, x2: 440, y2: 235, surface: "wood", locked: false, ideal: "ice" },
+          { x1: 440, y1: 235, x2: 640, y2: 145, surface: "sand", locked: false, ideal: "ice" },
+          { x1: 640, y1: 145, x2: 840, y2: 145, surface: "ice",  locked: false, ideal: "sand" }
+        ],
+        recap: "Climbing uphill fights against Gravity! Using low-friction Ice on the downhill and uphill ramps preserves enough speed to reach the top."
+      },
+      {
+        mission: "Canyon 4 (Double Drop): Two steep ramps build huge speed! Control your velocity so you don't overshoot Camp.",
+        campSeg: 3,
+        segments: [
+          { x1: 40,  y1: 55,  x2: 240, y2: 145, surface: "ice",  locked: false, ideal: "wood" },
+          { x1: 240, y1: 145, x2: 440, y2: 245, surface: "ice",  locked: false, ideal: "sand" },
+          { x1: 440, y1: 245, x2: 640, y2: 245, surface: "ice",  locked: false, ideal: "sand" },
+          { x1: 640, y1: 245, x2: 840, y2: 245, surface: "wood", locked: false, ideal: "sand" }
+        ],
+        recap: "Steeper and longer drops give Gravity more time to pull the sled faster. Rougher surfaces like Wood and Sand apply opposing friction force."
+      },
+      {
+        mission: "Canyon 5 (Master Engineer): Drop into a valley, cross a bridge, and climb to the Summit Camp!",
+        campSeg: 3,
+        segments: [
+          { x1: 40,  y1: 50,  x2: 240, y2: 245, surface: "sand", locked: false, ideal: "ice" },
+          { x1: 240, y1: 245, x2: 440, y2: 245, surface: "wood", locked: false, ideal: "ice" },
+          { x1: 440, y1: 245, x2: 640, y2: 135, surface: "wood", locked: false, ideal: "ice" },
+          { x1: 640, y1: 135, x2: 840, y2: 135, surface: "ice",  locked: false, ideal: "sand" }
+        ],
+        recap: "You mastered Gravity and Friction! Engineers balance downward gravity forces with surface friction in roller coasters, trains, and sleds."
+      }
+    ];
+
+    const canvas = document.getElementById("trackCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let currentIdx = 0;
+    let segments = [];
+    let stars = Number(localStorage.getItem("aa_canyon_stars") || 0);
+    let showHint = false;
+    let animId = null;
+
+    // Sled physics state
+    let sled = {
+      x: 55,
+      y: 70,
+      vx: 0,
+      running: false,
+      finished: false
+    };
+
+    function playTone(freq, type = "sine", duration = 0.16) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function loadLevel(idx) {
+      cancelAnimationFrame(animId);
+      currentIdx = idx;
+      showHint = false;
+      const lvl = LEVELS[idx];
+      segments = lvl.segments.map(s => ({ ...s }));
+
+      document.getElementById("levelPill").textContent = `Level ${idx + 1} / ${LEVELS.length}`;
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      document.getElementById("missionText").textContent = lvl.mission;
+      document.getElementById("feedbackBanner").textContent =
+        "Tap any unlocked track section below (or directly on the track) to change its surface!";
+
+      resetSledState();
+      renderCards();
+      drawScene();
+    }
+
+    function resetSledState() {
+      cancelAnimationFrame(animId);
+      sled = {
+        x: segments[0].x1 + 15,
+        y: getTrackY(segments[0].x1 + 15),
+        vx: 0,
+        running: false,
+        finished: false
+      };
+      document.getElementById("launchBtn").disabled = false;
+    }
+
+    function resetSled() {
+      playTone(300, "sine", 0.14);
+      resetSledState();
+      drawScene();
+      document.getElementById("feedbackBanner").textContent = "Sled returned to launch cliff. Adjust surfaces and launch!";
+    }
+
+    function cycleSegment(i) {
+      if (sled.running || segments[i].locked) return;
+      const cur = segments[i].surface;
+      const next = CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length];
+      segments[i].surface = next;
+      playTone(next === "ice" ? 620 : next === "wood" ? 440 : 280, "triangle", 0.14);
+      renderCards();
+      drawScene();
+    }
+
+    function renderCards() {
+      const wrap = document.getElementById("trackSelector");
+      wrap.innerHTML = "";
+      const lvl = LEVELS[currentIdx];
+
+      segments.forEach((seg, i) => {
+        const card = document.createElement("div");
+        card.className = "seg-card" + (seg.locked ? " locked" : "");
+        const info = SURFACES[seg.surface];
+        const isCamp = i === lvl.campSeg;
+        const hintText = showHint ? `<div style="font-size:0.75rem; color:#fbbf24; margin-top:3px;">Hint: ${SURFACES[seg.ideal].name}</div>` : "";
+
+        card.innerHTML = `
+          <div class="seg-label">Track ${i + 1} ${isCamp ? "⛺ (Camp)" : seg.locked ? "🔒" : "🔄"}</div>
+          <div class="seg-value" style="color:${info.top}">${info.name}</div>
+          <div style="font-size:0.76rem; color:#cbd5e1;">${info.desc}</div>
+          ${hintText}
+        `;
+        if (!seg.locked) {
+          card.onclick = () => cycleSegment(i);
+        }
+        wrap.appendChild(card);
+      });
+    }
+
+    canvas.addEventListener("click", (e) => {
+      if (sled.running) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      segments.forEach((seg, i) => {
+        if (clickX >= seg.x1 && clickX <= seg.x2) {
+          cycleSegment(i);
+        }
+      });
+    });
+
+    function getSegmentAt(x) {
+      for (let i = 0; i < segments.length; i++) {
+        if (x >= segments[i].x1 && x <= segments[i].x2) return { seg: segments[i], idx: i };
+      }
+      return null;
+    }
+
+    function getTrackY(x) {
+      const found = getSegmentAt(x);
+      if (!found) return segments[segments.length - 1].y2;
+      const { seg } = found;
+      const t = (x - seg.x1) / (seg.x2 - seg.x1);
+      return seg.y1 + t * (seg.y2 - seg.y1);
+    }
+
+    function launchSled() {
+      if (sled.running) return;
+      resetSledState();
+      sled.running = true;
+      sled.vx = 1.6; // Initial gentle push off the launch platform
+      document.getElementById("launchBtn").disabled = true;
+      playTone(480, "triangle", 0.2);
+      stepPhysics();
+    }
+
+    function stepPhysics() {
+      if (!sled.running) return;
+
+      const found = getSegmentAt(sled.x);
+      const lvl = LEVELS[currentIdx];
+
+      if (!found) {
+        // Sled flew off the right edge!
+        sled.running = false;
+        document.getElementById("launchBtn").disabled = false;
+        playTone(170, "sawtooth", 0.35);
+        document.getElementById("feedbackBanner").textContent =
+          "💥 Overshot the canyon! Too fast—use higher-friction Wood or Sand to slow down.";
+        drawScene();
+        return;
+      }
+
+      const { seg, idx } = found;
+      const dx = seg.x2 - seg.x1;
+      const dy = seg.y2 - seg.y1;
+      const slope = dy / dx; // Positive = downhill, Negative = uphill
+
+      // Gravity component along slope minus kinetic friction
+      const gravityAccel = slope * 0.42;
+      const frictionDecel = SURFACES[seg.surface].friction;
+
+      sled.vx += gravityAccel;
+      if (sled.vx > 0) {
+        sled.vx = Math.max(0, sled.vx - frictionDecel);
+      } else {
+        sled.vx = 0;
+      }
+
+      sled.x += sled.vx;
+      sled.y = getTrackY(Math.min(sled.x, 840));
+
+      drawScene();
+
+      // Check if sled stopped
+      if (sled.vx <= 0.02) {
+        sled.running = false;
+        document.getElementById("launchBtn").disabled = false;
+
+        if (idx === lvl.campSeg && sled.x >= seg.x1 + 25 && sled.x <= seg.x2 - 15) {
+          // Safe landing inside Camp!
+          stars += 3;
+          localStorage.setItem("aa_canyon_stars", stars);
+          document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+          playTone(660, "sine", 0.25);
+          setTimeout(() => playTone(880, "sine", 0.35), 150);
+
+          document.getElementById("feedbackBanner").textContent =
+            "🎉 Perfect stop inside the Camp Landing Zone!";
+          setTimeout(() => {
+            document.getElementById("deliverySummary").textContent =
+              `Canyon ${currentIdx + 1} Cleared! Cargo Crate Delivered Safely.`;
+            document.getElementById("conceptRecap").textContent = lvl.recap;
+            document.getElementById("nextLevelBtn").textContent =
+              currentIdx < LEVELS.length - 1 ? "Next Canyon ➡️" : "Play Again 🔄";
+            document.getElementById("recapModal").classList.add("open");
+          }, 550);
+        } else {
+          playTone(200, "sawtooth", 0.28);
+          document.getElementById("feedbackBanner").textContent =
+            `🛑 Sled stopped early on Track ${idx + 1}! Friction was too high—try smoother Ice or Wood earlier.`;
+        }
+        return;
+      }
+
+      animId = requestAnimationFrame(stepPhysics);
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Sky stars & mountains
+      ctx.fillStyle = "#0b1324";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#172554";
+      ctx.beginPath();
+      ctx.moveTo(0, 310);
+      ctx.lineTo(180, 120);
+      ctx.lineTo(390, 260);
+      ctx.lineTo(620, 100);
+      ctx.lineTo(880, 240);
+      ctx.lineTo(880, 310);
+      ctx.closePath();
+      ctx.fill();
+
+      const lvl = LEVELS[currentIdx];
+
+      // Draw each track segment
+      segments.forEach((seg, i) => {
+        const surf = SURFACES[seg.surface];
+
+        // Canyon rock under track
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.lineTo(seg.x2, 310);
+        ctx.lineTo(seg.x1, 310);
+        ctx.closePath();
+        ctx.fill();
+
+        // Colored surface top layer
+        ctx.strokeStyle = surf.top;
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+
+        // Segment divider & label
+        const midX = (seg.x1 + seg.x2) / 2;
+        const midY = (seg.y1 + seg.y2) / 2;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(surf.name, midX, midY + 26);
+
+        // Camp Landing Zone highlight
+        if (i === lvl.campSeg) {
+          ctx.fillStyle = "rgba(52, 211, 153, 0.22)";
+          ctx.fillRect(seg.x1 + 15, seg.y1 - 48, (seg.x2 - seg.x1) - 30, 44);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(seg.x1 + 15, seg.y1 - 48, (seg.x2 - seg.x1) - 30, 44);
+          ctx.fillStyle = "#34d399";
+          ctx.font = "bold 13px sans-serif";
+          ctx.fillText("⛺ CAMP ZONE", midX, seg.y1 - 22);
+        }
+
+        // Optional Force Arrows hint
+        if (showHint) {
+          const dy = seg.y2 - seg.y1;
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "bold 12px sans-serif";
+          if (dy > 10) ctx.fillText("⬇️ Gravity Pull", midX, midY - 26);
+          else if (dy < -10) ctx.fillText("⬆️ Uphill Drag", midX, midY - 26);
+          else ctx.fillText(`⬅️ Friction: ${surf.desc}`, midX, midY - 26);
+        }
+      });
+
+      // Speedometer badge top-left
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fillRect(16, 14, 155, 34);
+      ctx.strokeStyle = "#334155";
+      ctx.strokeRect(16, 14, 155, 34);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`Speed: ${(sled.vx * 12).toFixed(0)} km/h`, 28, 36);
+
+      // Draw Cargo Sled
+      const found = getSegmentAt(Math.min(sled.x, 839));
+      const angle = found
+        ? Math.atan2(found.seg.y2 - found.seg.y1, found.seg.x2 - found.seg.x1)
+        : 0;
+
+      ctx.save();
+      ctx.translate(sled.x, sled.y - 6);
+      ctx.rotate(angle);
+
+      // Sled runners
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-18, 0);
+      ctx.lineTo(18, 0);
+      ctx.stroke();
+
+      // Cargo crate
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(-13, -20, 26, 18);
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-13, -20, 26, 18);
+      ctx.restore();
+    }
+
+    function toggleHint() {
+      showHint = !showHint;
+      renderCards();
+      drawScene();
+    }
+
+    function nextLevel() {
+      document.getElementById("recapModal").classList.remove("open");
+      loadLevel((currentIdx + 1) % LEVELS.length);
+    }
+
+    loadLevel(0);
+  </script>
+</body>
+</html>
