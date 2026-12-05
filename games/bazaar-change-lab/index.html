@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bazaar Change &amp; Budget Lab | Atom &amp; Axis</title>
+  <style>
+    :root {
+      --bg-dark: #111827;
+      --panel: #1f2937;
+      --panel-inner: #0f172a;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --cyan: #38bdf8;
+      --red: #f87171;
+      --orange: #fb923c;
+      --text: #f9fafb;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #3b1d5e 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 960px;
+      background: var(--panel);
+      border: 2px solid #374151;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid #374151;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    h1 { margin: 2px 0 0; font-size: 1.45rem; }
+    .stats { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      background: var(--panel-inner);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: 1px solid #374151;
+    }
+
+    /* Mission Banner */
+    .mission-box {
+      background: var(--panel-inner);
+      border-left: 5px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mission-text { font-size: 1.04rem; line-height: 1.4; max-width: 600px; }
+    .wallet-badge {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    /* Step Indicator */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .step-chip {
+      background: var(--panel-inner);
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #9ca3af;
+    }
+    .step-chip.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.15);
+      color: white;
+    }
+    .step-chip.done {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Main Workspace */
+    .arena {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) { .arena { grid-template-columns: 1fr; } }
+
+    .card-box {
+      background: var(--panel-inner);
+      border: 1px solid #374151;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .box-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Shop Shelf Grid */
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .item-card {
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+    .item-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .item-card.in-cart {
+      border-color: var(--green);
+      background: rgba(52, 211, 153, 0.16);
+    }
+    .item-card.required::after {
+      content: "MUST BUY";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--orange);
+      color: #431407;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .item-emoji { font-size: 2rem; margin-bottom: 4px; }
+    .item-name { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; }
+    .item-mrp {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Receipt & Counter */
+    .receipt {
+      background: #0b1120;
+      border: 1px dashed #4b5563;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      min-height: 135px;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      padding: 4px 0;
+      color: #e5e7eb;
+    }
+    .receipt-total {
+      border-top: 1px solid #374151;
+      margin-top: 8px;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 1.08rem;
+      color: var(--gold);
+    }
+
+    /* Currency Notes & Coins */
+    .money-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .note-btn {
+      border: 2px solid rgba(255,255,255,0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.1s;
+    }
+    .note-btn:active { transform: scale(0.95); }
+    .n-500 { background: #6b7280; }
+    .n-200 { background: #d97706; }
+    .n-100 { background: #7c3aed; }
+    .n-50  { background: #0284c7; }
+    .n-20  { background: #65a30d; }
+    .n-10  { background: #b45309; }
+    .c-5   { background: #ca8a04; border-radius: 999px; }
+    .c-2   { background: #4b5563; border-radius: 999px; }
+    .c-1   { background: #374151; border-radius: 999px; }
+
+    /* Feedback & Controls */
+    .feedback-banner {
+      margin-top: 14px;
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--panel-inner);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+    }
+    .hint-box {
+      display: none;
+      margin-top: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .hint-box.visible { display: block; }
+    .action-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--green); color: #064e3b; flex: 1; font-size: 1.05rem; }
+    .btn-secondary { background: #4b5563; color: white; }
+    .btn-hint { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      border-radius: 24px;
+      max-width: 490px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+    .modal-card h2 { color: var(--green); margin-top: 0; font-size: 1.6rem; }
+    .recap-box {
+      background: var(--panel-inner);
+      padding: 16px;
+      border-radius: 14px;
+      margin: 16px 0;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      border: 1px solid #374151;
+    }
+    .btn-next {
+      background: var(--green);
+      color: #064e3b;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 3–5 Maths</div>
+        <h1>🏪 Bazaar Change &amp; Budget Lab</h1>
+      </div>
+      <div class="stats">
+        <div class="pill" id="levelPill">Shop 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0</div>
+      </div>
+    </header>
+
+    <div class="mission-box">
+      <div class="mission-text" id="missionText">
+        Pick items within your budget, hand over a note to the shopkeeper, and count your exact change back!
+      </div>
+      <div class="wallet-badge" id="walletBadge">Wallet: ₹100</div>
+    </div>
+
+    <div class="steps-bar">
+      <div class="step-chip active" id="chip1">1️⃣ Pick Items (Budget)</div>
+      <div class="step-chip" id="chip2">2️⃣ Pay Shopkeeper</div>
+      <div class="step-chip" id="chip3">3️⃣ Count Return Change</div>
+    </div>
+
+    <div class="arena">
+      <!-- Left Panel: Shop Shelf OR Counter Payment/Change -->
+      <div class="card-box" id="leftWorkspace"></div>
+
+      <!-- Right Panel: Live Bill & Math Breakdown -->
+      <div class="card-box">
+        <div>
+          <div class="box-title">
+            <span>🧾 Shopkeeper's Bill</span>
+            <span id="budgetLeftLabel" style="color: var(--green); font-size: 0.9rem;">Budget Left: ₹100</span>
+          </div>
+          <div class="receipt" id="receiptBox"></div>
+        </div>
+        <div id="counterMathBox" style="background:#0b1120; padding:12px; border-radius:12px; border:1px solid #374151; font-size:0.92rem;">
+          Tap items on the shelf to add them to your shopping basket!
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-box" id="hintBox"></div>
+    <div class="feedback-banner" id="feedbackBanner">
+      Step 1: Tap items to build your basket within your budget, then click "Go to Counter".
+    </div>
+
+    <div class="action-row" id="actionRow"></div>
+  </div>
+
+  <!-- Recap Modal -->
+  <div class="modal-overlay" id="recapModal">
+    <div class="modal-card">
+      <h2>🎉 Smart Shopper!</h2>
+      <p id="summaryText" style="font-size: 1.12rem; font-weight: 800;"></p>
+      <div class="recap-box" id="recapText"></div>
+      <button class="btn btn-next" id="nextLevelBtn" onclick="nextLevel()">Next Shop ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      {
+        mission: "Shop 1 (Stationery Store): You have ₹100. Buy the Notebook (₹46) plus 1 more item so your bill stays under ₹100!",
+        wallet: 100,
+        minItems: 2,
+        minSavings: 1,
+        notes: [100],
+        items: [
+          { id: "nb", emoji: "📓", name: "Notebook", price: 46, required: true },
+          { id: "pen", emoji: "🖊️", name: "Gel Pen", price: 32, required: false },
+          { id: "box", emoji: "🧰", name: "Geometry Box", price: 65, required: false },
+          { id: "era", emoji: "🧼", name: "Art Eraser", price: 18, required: false }
+        ],
+        recap: "When you pay ₹100 for a bill, subtract the MRP from ₹100 (for example, ₹100 − ₹78 = ₹22) to check that the shopkeeper returns the exact change!"
+      },
+      {
+        mission: "Shop 2 (Fruit Market): You have ₹100. Buy the Mangoes (₹54) and 1 more fruit, keeping at least ₹10 left in your wallet.",
+        wallet: 100,
+        minItems: 2,
+        minSavings: 10,
+        notes: [50, 50],
+        items: [
+          { id: "man", emoji: "🥭", name: "Alphonso Mangoes", price: 54, required: true },
+          { id: "ban", emoji: "🍌", name: "Bananas (6)", price: 29, required: false },
+          { id: "app", emoji: "🍎", name: "Red Apples", price: 48, required: false },
+          { id: "gua", emoji: "🍐", name: "Fresh Guavas", price: 33, required: false }
+        ],
+        recap: "Paying with two ₹50 notes equals ₹100! Subtracting the bill from the money handed over tells you the exact change owed back to you."
+      },
+      {
+        mission: "Shop 3 (Sports Corner): You have ₹200. Buy the Football (₹115) and 1 more gear item, saving at least ₹25!",
+        wallet: 200,
+        minItems: 2,
+        minSavings: 25,
+        notes: [200],
+        items: [
+          { id: "fb", emoji: "⚽", name: "Mini Football", price: 115, required: true },
+          { id: "skp", emoji: "🪢", name: "Skipping Rope", price: 47, required: false },
+          { id: "bat", emoji: "🏏", name: "Cricket Bat", price: 95, required: false },
+          { id: "bot", emoji: "🧴", name: "Sports Bottle", price: 58, required: false }
+        ],
+        recap: "Budgeting means checking (Wallet − Total Bill ≥ Savings Goal) before buying! Then subtract the bill from your ₹200 note to verify your change."
+      },
+      {
+        mission: "Shop 4 (Science Hobby Shop): You have ₹150. Buy at least 3 items total, including the Magnifying Glass (₹43), within ₹150!",
+        wallet: 150,
+        minItems: 3,
+        minSavings: 1,
+        notes: [100, 50],
+        items: [
+          { id: "mag", emoji: "🔍", name: "Magnifying Glass", price: 43, required: true },
+          { id: "bat", emoji: "🔋", name: "9V Battery", price: 36, required: false },
+          { id: "led", emoji: "💡", name: "LED Bulbs (2)", price: 28, required: false },
+          { id: "cmp", emoji: "🧭", name: "Pocket Compass", price: 52, required: false }
+        ],
+        recap: "Adding 3 prices together first gives your total MRP. Handing over only the notes needed (e.g., ₹100 + ₹50 = ₹150) keeps your change simple to count!"
+      },
+      {
+        mission: "Shop 5 (Grand Toy & Book Fair): You have ₹500. Buy the Science Kit (₹245) + 2 more items while saving at least ₹80!",
+        wallet: 500,
+        minItems: 3,
+        minSavings: 80,
+        notes: [500],
+        items: [
+          { id: "kit", emoji: "🔬", name: "Junior Science Kit", price: 245, required: true },
+          { id: "atl", emoji: "🗺️", name: "World Atlas", price: 89, required: false },
+          { id: "puz", emoji: "🧩", name: "3D Globe Puzzle", price: 120, required: false },
+          { id: "bk",  emoji: "📚", name: "Space Encyclopedia", price: 74, required: false }
+        ],
+        recap: "You mastered Indian Rupee budgeting and change calculation! Always add your items' MRPs first, then verify (Cash Paid − Bill Total = Return Change)."
+      }
+    ];
+
+    const DENOMINATIONS = [
+      { val: 200, label: "₹200", cls: "n-200" },
+      { val: 100, label: "₹100", cls: "n-100" },
+      { val: 50,  label: "₹50",  cls: "n-50" },
+      { val: 20,  label: "₹20",  cls: "n-20" },
+      { val: 10,  label: "₹10",  cls: "n-10" },
+      { val: 5,   label: "₹5",   cls: "c-5" },
+      { val: 2,   label: "₹2",   cls: "c-2" },
+      { val: 1,   label: "₹1",   cls: "c-1" }
+    ];
+
+    let currentIdx = 0;
+    let phase = 1; // 1 = Shop, 2 = Pay Cash, 3 = Count Return Change
+    let cart = [];
+    let paidNotes = [];
+    let changeNotes = [];
+    let stars = Number(localStorage.getItem("aa_bazaar_stars") || 0);
+    let showHint = false;
+
+    function playTone(freq, type = "sine", duration = 0.16) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function getBillTotal() {
+      return cart.reduce((sum, item) => sum + item.price, 0);
+    }
+
+    function getPaidTotal() {
+      return paidNotes.reduce((sum, n) => sum + n, 0);
+    }
+
+    function getChangeBuiltTotal() {
+      return changeNotes.reduce((sum, n) => sum + n, 0);
+    }
+
+    function loadLevel(idx) {
+      currentIdx = idx;
+      phase = 1;
+      cart = [];
+      paidNotes = [];
+      changeNotes = [];
+      showHint = false;
+
+      const lvl = LEVELS[idx];
+      document.getElementById("levelPill").textContent = `Shop ${idx + 1} / ${LEVELS.length}`;
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      document.getElementById("missionText").textContent = lvl.mission;
+      document.getElementById("walletBadge").textContent = `Wallet: ₹${lvl.wallet}`;
+      document.getElementById("hintBox").classList.remove("visible");
+
+      renderAll();
+    }
+
+    function renderAll() {
+      const lvl = LEVELS[currentIdx];
+      const bill = getBillTotal();
+      const remainingBudget = lvl.wallet - bill;
+
+      // Update Step Chips
+      document.getElementById("chip1").className = "step-chip" + (phase === 1 ? " active" : " done");
+      document.getElementById("chip2").className = "step-chip" + (phase === 2 ? " active" : phase > 2 ? " done" : "");
+      document.getElementById("chip3").className = "step-chip" + (phase === 3 ? " active" : "");
+
+      // Update Receipt
+      const receiptBox = document.getElementById("receiptBox");
+      if (cart.length === 0) {
+        receiptBox.innerHTML = `<div style="color:#6b7280; text-align:center; padding-top:36px;">Basket is empty</div>`;
+      } else {
+        receiptBox.innerHTML =
+          cart.map(i => `<div class="receipt-row"><span>${i.emoji} ${i.name}</span><span>₹${i.price}</span></div>`).join("") +
+          `<div class="receipt-total"><span>Total MRP</span><span>₹${bill}</span></div>`;
+      }
+
+      const bLabel = document.getElementById("budgetLeftLabel");
+      bLabel.textContent = `Budget Left: ₹${remainingBudget}`;
+      bLabel.style.color = remainingBudget < 0 ? "var(--red)" : "var(--green)";
+
+      const leftWork = document.getElementById("leftWorkspace");
+      const counterMath = document.getElementById("counterMathBox");
+      const actionRow = document.getElementById("actionRow");
+      const hintBox = document.getElementById("hintBox");
+
+      if (phase === 1) {
+        // PHASE 1: SHOP SHELF
+        leftWork.innerHTML = `
+          <div class="box-title">
+            <span>🛍️ Shop Shelf (Tap to Add / Remove)</span>
+            <span style="font-size:0.85rem; color:#cbd5e1;">Items: ${cart.length} (Need ≥ ${lvl.minItems})</span>
+          </div>
+          <div class="shelf-grid">
+            ${lvl.items.map(item => {
+              const selected = cart.some(c => c.id === item.id);
+              return `
+                <div class="item-card ${selected ? "in-cart" : ""} ${item.required ? "required" : ""}" onclick="toggleItem('${item.id}')">
+                  <div class="item-emoji">${item.emoji}</div>
+                  <div class="item-name">${item.name}</div>
+                  <div class="item-mrp">MRP ₹${item.price}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        counterMath.innerHTML = `
+          <strong>Budget Check:</strong> Wallet ₹${lvl.wallet} − Bill ₹${bill} = <strong>₹${remainingBudget} left</strong>
+          ${lvl.minSavings > 1 ? `<br/><span style="color:var(--gold);">Savings Target: Keep at least ₹${lvl.minSavings} unspent!</span>` : ""}
+        `;
+
+        hintBox.textContent = `💡 Hint: Pick the MUST BUY item first, then pick item(s) whose sum keeps ₹${lvl.wallet} − Total ≥ ₹${lvl.minSavings}.`;
+
+        actionRow.innerHTML = `
+          <button class="btn btn-primary" onclick="goToPayment()">Walk to Shopkeeper Counter ➡️</button>
+          <button class="btn btn-hint" onclick="toggleHint()">💡 Budget Hint</button>
+        `;
+      } else if (phase === 2) {
+        // PHASE 2: HAND OVER NOTES TO SHOPKEEPER
+        const paid = getPaidTotal();
+        leftWork.innerHTML = `
+          <div class="box-title">
+            <span>💵 Your Wallet Notes</span>
+            <span style="color:var(--gold);">Bill to Pay: ₹${bill}</span>
+          </div>
+          <p style="font-size:0.92rem; color:#cbd5e1; margin-top:0;">
+            Tap note(s) from your wallet to hand over to the shopkeeper:
+          </p>
+          <div class="money-tray">
+            ${lvl.notes.map((n, idx) => `
+              <button class="note-btn n-${n}" onclick="addPaymentNote(${idx})">
+                💵 ₹${n} Note
+              </button>
+            `).join("")}
+          </div>
+          <div style="margin-top:16px; padding:12px; background:#0b1120; border-radius:12px; border:1px solid #374151;">
+            <div style="font-size:0.85rem; color:#9ca3af;">Cash Handed to Shopkeeper:</div>
+            <div style="font-size:1.35rem; font-weight:900; color:var(--gold); margin-top:4px;">
+              ₹${paid} ${paidNotes.length ? `(${paidNotes.map(n => "₹" + n).join(" + ")})` : ""}
+            </div>
+          </div>
+        `;
+
+        counterMath.innerHTML = `
+          <strong>At the Counter:</strong><br/>
+          Total Bill MRP = <strong>₹${bill}</strong><br/>
+          Cash Handed Over = <strong>₹${paid}</strong>
+        `;
+
+        hintBox.textContent = `💡 Hint: Hand over enough notes so Cash Paid is at least ₹${bill}.`;
+
+        actionRow.innerHTML = `
+          <button class="btn btn-primary" onclick="confirmPayment()">Hand Over ₹${paid} ➡️</button>
+          <button class="btn btn-secondary" onclick="clearPayment()">Clear Notes</button>
+          <button class="btn btn-secondary" onclick="backToShop()">⬅️ Edit Basket</button>
+        `;
+      } else if (phase === 3) {
+        // PHASE 3: COUNT EXACT CHANGE BACK FROM SHOPKEEPER
+        const paid = getPaidTotal();
+        const expectedChange = paid - bill;
+        const builtChange = getChangeBuiltTotal();
+
+        leftWork.innerHTML = `
+          <div class="box-title">
+            <span>🪙 Collect Your Return Change</span>
+            <span style="color:var(--gold);">Paid ₹${paid} − Bill ₹${bill}</span>
+          </div>
+          <p style="font-size:0.92rem; color:#cbd5e1; margin-top:0;">
+            Tap the notes &amp; coins you should get back from the shopkeeper:
+          </p>
+          <div class="money-tray">
+            ${DENOMINATIONS.filter(d => d.val <= paid).map(d => `
+              <button class="note-btn ${d.cls}" onclick="addChangeDenom(${d.val})">+ ${d.label}</button>
+            `).join("")}
+          </div>
+          <div style="margin-top:14px; padding:12px; background:#0b1120; border-radius:12px; border:1px solid #374151;">
+            <div style="font-size:0.85rem; color:#9ca3af;">Change You Claimed Back:</div>
+            <div style="font-size:1.35rem; font-weight:900; color:var(--cyan); margin-top:4px;">
+              ₹${builtChange} ${changeNotes.length ? `(${changeNotes.map(n => "₹" + n).join(" + ")})` : ""}
+            </div>
+          </div>
+        `;
+
+        counterMath.innerHTML = `
+          <strong>Change Formula:</strong><br/>
+          Cash Paid (<strong>₹${paid}</strong>) − Bill MRP (<strong>₹${bill}</strong>) = <strong>?</strong>
+        `;
+
+        hintBox.textContent = `💡 Hint: Subtract ₹${paid} − ₹${bill} = ₹${expectedChange}. Tap notes/coins that add up to ₹${expectedChange}!`;
+
+        actionRow.innerHTML = `
+          <button class="btn btn-primary" onclick="verifyChange()">✅ Confirm ₹${builtChange} Change</button>
+          <button class="btn btn-secondary" onclick="clearChange()">Clear Change</button>
+          <button class="btn btn-hint" onclick="toggleHint()">💡 Math Hint</button>
+        `;
+      }
+    }
+
+    function toggleItem(id) {
+      const lvl = LEVELS[currentIdx];
+      const existingIdx = cart.findIndex(i => i.id === id);
+      if (existingIdx >= 0) {
+        cart.splice(existingIdx, 1);
+        playTone(320, "sine", 0.12);
+      } else {
+        const item = lvl.items.find(i => i.id === id);
+        cart.push(item);
+        playTone(540, "triangle", 0.14);
+      }
+      renderAll();
+    }
+
+    function goToPayment() {
+      const lvl = LEVELS[currentIdx];
+      const bill = getBillTotal();
+      const hasRequired = lvl.items.filter(i => i.required).every(req => cart.some(c => c.id === req.id));
+
+      if (!hasRequired) {
+        playTone(200, "sawtooth", 0.22);
+        document.getElementById("feedbackBanner").textContent =
+          "⚠️ Don't forget the MUST BUY item marked in orange on the shelf!";
+        return;
+      }
+      if (cart.length < lvl.minItems) {
+        playTone(200, "sawtooth", 0.22);
+        document.getElementById("feedbackBanner").textContent =
+          `⚠️ Pick at least ${lvl.minItems} items for your shopping basket!`;
+        return;
+      }
+      if (bill > lvl.wallet) {
+        playTone(200, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          `🚫 Over budget! Your bill is ₹${bill}, which is more than your ₹${lvl.wallet} wallet.`;
+        return;
+      }
+      if (lvl.wallet - bill < lvl.minSavings) {
+        playTone(200, "sawtooth", 0.25);
+        document.getElementById("feedbackBanner").textContent =
+          `💰 Keep at least ₹${lvl.minSavings} in savings! Try swapping for a cheaper item.`;
+        return;
+      }
+
+      phase = 2;
+      paidNotes = [];
+      showHint = false;
+      document.getElementById("hintBox").classList.remove("visible");
+      playTone(620, "sine", 0.18);
+      document.getElementById("feedbackBanner").textContent =
+        `Great basket (₹${bill})! Now tap note(s) from your wallet to pay the shopkeeper.`;
+      renderAll();
+    }
+
+    function backToShop() {
+      phase = 1;
+      paidNotes = [];
+      renderAll();
+    }
+
+    function addPaymentNote(noteIdx) {
+      const lvl = LEVELS[currentIdx];
+      // Prevent adding the same physical note twice
+      if (paidNotes.length >= lvl.notes.length) return;
+      paidNotes.push(lvl.notes[noteIdx]);
+      playTone(580, "triangle", 0.14);
+      renderAll();
+    }
+
+    function clearPayment() {
+      paidNotes = [];
+      playTone(300, "sine", 0.12);
+      renderAll();
+    }
+
+    function confirmPayment() {
+      const bill = getBillTotal();
+      const paid = getPaidTotal();
+
+      if (paid < bill) {
+        playTone(200, "sawtooth", 0.24);
+        document.getElementById("feedbackBanner").textContent =
+          `⚠️ ₹${paid} is not enough to pay a ₹${bill} bill! Tap a note first.`;
+        return;
+      }
+
+      phase = 3;
+      changeNotes = [];
+      showHint = false;
+      document.getElementById("hintBox").classList.remove("visible");
+      playTone(660, "sine", 0.18);
+      document.getElementById("feedbackBanner").textContent =
+        `You handed over ₹${paid} for a ₹${bill} bill. Now tap the exact change you should get back!`;
+      renderAll();
+    }
+
+    function addChangeDenom(val) {
+      changeNotes.push(val);
+      playTone(600, "triangle", 0.12);
+      renderAll();
+    }
+
+    function clearChange() {
+      changeNotes = [];
+      playTone(300, "sine", 0.12);
+      renderAll();
+    }
+
+    function verifyChange() {
+      const bill = getBillTotal();
+      const paid = getPaidTotal();
+      const expected = paid - bill;
+      const claimed = getChangeBuiltTotal();
+
+      if (claimed !== expected) {
+        playTone(200, "sawtooth", 0.26);
+        document.getElementById("feedbackBanner").textContent =
+          claimed < expected
+            ? `❌ Too little change! You claimed ₹${claimed}, so the shopkeeper still owes you more.`
+            : `❌ Too much change! ₹${paid} − ₹${bill} is less than ₹${claimed}. Clear and recount!`;
+        return;
+      }
+
+      // Level Completed!
+      stars += 3;
+      localStorage.setItem("aa_bazaar_stars", stars);
+      document.getElementById("starsPill").textContent = `⭐ ${stars}`;
+      playTone(660, "sine", 0.25);
+      setTimeout(() => playTone(880, "sine", 0.35), 150);
+
+      document.getElementById("summaryText").textContent =
+        `Paid ₹${paid} − Bill ₹${bill} = ₹${expected} Change Back!`;
+      document.getElementById("recapText").textContent = LEVELS[currentIdx].recap;
+      document.getElementById("nextLevelBtn").textContent =
+        currentIdx < LEVELS.length - 1 ? "Next Shop ➡️" : "Play Again 🔄";
+      document.getElementById("recapModal").classList.add("open");
+    }
+
+    function toggleHint() {
+      showHint = !showHint;
+      document.getElementById("hintBox").classList.toggle("visible", showHint);
+    }
+
+    function nextLevel() {
+      document.getElementById("recapModal").classList.remove("open");
+      loadLevel((currentIdx + 1) % LEVELS.length);
+    }
+
+    loadLevel(0);
+  </script>
+</body>
+</html>
