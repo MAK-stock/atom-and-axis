@@ -1,0 +1,19 @@
+{
+  "name": "Atom & Axis: Maths & Science Lab",
+  "short_name": "Atom & Axis",
+  "description": "Interactive Grades 3–5 Maths and Science learning games.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d16",
+  "theme_color": "#0f172a",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230284c7'/%3E%3Ctext x='50%25' y='56%25' font-size='280' text-anchor='middle' dominant-baseline='middle'%3E%E2%9A%9B%EF%B8%8F%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
