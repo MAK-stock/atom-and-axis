@@ -76,7 +76,7 @@ const responseSchema = {
 };
 
 async function run() {
-  const models = ["gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.0-flash"];
+  const models = ["gemini-flash-latest", "gemini-pro-latest"];
   let json = null;
   let lastError = "";
 
