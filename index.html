@@ -4,19 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="Atom & Axis — Interactive Maths & Science learning games for Grades 3–5." />
-  <title>Atom &amp; Axis | Grades 3–5 Maths &amp; Science Games</title>
+  <meta name="description" content="Atom & Axis — Free, ad-free interactive Maths & Science games for Grades 3–5." />
+  <title>Atom &amp; Axis | Interactive Maths &amp; Science Labs (Grades 3–5)</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg-dark: #090d16;
-      --bg-mid: #111827;
+      --bg: #0f172a;
       --card: #1e293b;
+      --card-inner: #0b1120;
       --border: #334155;
       --cyan: #38bdf8;
       --purple: #a78bfa;
       --gold: #fbbf24;
       --green: #34d399;
+      --orange: #fb923c;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -24,580 +25,834 @@
     body {
       margin: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, #090d16 70%);
+      background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      padding: 16px;
     }
     .container {
-      width: 100%;
       max-width: 1080px;
       margin: 0 auto;
-      padding: 18px 16px 40px;
-      flex: 1;
     }
 
-    /* Navbar */
-    nav {
+    /* Top Navigation & Brand Header */
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      gap: 14px;
+      padding: 16px 20px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
     }
-    .logo-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .logo-badge {
-      width: 46px;
-      height: 46px;
+    .logo-wrap { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 48px;
+      height: 48px;
       border-radius: 14px;
-      background: linear-gradient(135deg, #0284c7, #7c3aed);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
       box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
     }
-    .logo-title {
-      font-size: 1.4rem;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-    }
-    .logo-sub {
-      font-size: 0.8rem;
-      color: var(--cyan);
-      font-weight: 700;
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .star-counter {
+    .brand-title { margin: 0; font-size: 1.5rem; font-weight: 900; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .total-stars-pill {
       background: rgba(251, 191, 36, 0.15);
-      border: 1px solid var(--gold);
+      border: 2px solid var(--gold);
       color: var(--gold);
-      padding: 8px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.95rem;
+      font-weight: 900;
+      font-size: 1rem;
     }
-    .parent-btn {
-      background: var(--card);
+    .btn-pill {
+      background: var(--card-inner);
       border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 8px 14px;
+      color: var(--text);
+      padding: 9px 14px;
       border-radius: 999px;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
     }
-    .parent-btn:hover { border-color: var(--cyan); color: white; }
-
-    /* Hero Banner */
-    .hero {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 26px 24px;
-      margin-bottom: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 20px;
-    }
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: 1.85rem;
-      line-height: 1.2;
-    }
-    .hero p {
-      margin: 0;
-      color: #cbd5e1;
-      max-width: 600px;
-      font-size: 1.05rem;
-      line-height: 1.5;
-    }
-    .grade-pill {
-      background: rgba(52, 211, 153, 0.15);
-      border: 1px solid var(--green);
-      color: var(--green);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      display: inline-block;
-      margin-bottom: 10px;
-    }
-    .install-btn {
+    .btn-pill:hover { border-color: var(--cyan); }
+    .btn-install {
       display: none;
       background: var(--cyan);
       color: #082f49;
       border: none;
-      padding: 12px 18px;
-      border-radius: 14px;
       font-weight: 800;
-      font-size: 0.95rem;
+    }
+
+    /* Meta-Game Dashboard: Explorer Rank + Trophy Vault */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) { .meta-grid { grid-template-columns: 1fr; } }
+
+    .meta-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .rank-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .avatar-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: var(--card-inner);
+      border: 2px solid var(--cyan);
+      font-size: 2.1rem;
+      display: grid;
+      place-items: center;
       cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .avatar-btn::after {
+      content: "✎";
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: var(--cyan);
+      color: #082f49;
+      font-size: 0.7rem;
+      font-weight: 900;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+    }
+    .rank-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+    .rank-name { font-size: 1.25rem; font-weight: 900; margin: 2px 0; }
+    .rank-next { font-size: 0.84rem; color: var(--muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--card-inner);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Avatar Selector Drawer */
+    .avatar-drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .avatar-drawer.open { display: block; }
+    .avatar-choices {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .av-choice {
+      background: var(--card-inner);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 58px;
+    }
+    .av-choice.selected { border-color: var(--gold); background: rgba(251, 191, 36, 0.14); }
+    .av-choice.locked { opacity: 0.45; cursor: not-allowed; }
+    .av-req { font-size: 0.65rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
+
+    /* Badges Grid */
+    .vault-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .badge-item {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+      opacity: 0.42;
+      filter: grayscale(1);
+      transition: all 0.2s;
+    }
+    .badge-item.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .badge-emoji { font-size: 1.45rem; }
+    .badge-name { font-size: 0.76rem; font-weight: 800; margin-top: 2px; }
+    .badge-desc { font-size: 0.66rem; color: var(--muted); }
+
+    /* Game of the Day Spotlight */
+    .spotlight-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(167, 139, 250, 0.18));
+      border: 2px solid var(--cyan);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .spot-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: #422006;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .spot-title { margin: 0 0 4px; font-size: 1.3rem; font-weight: 900; }
+    .spot-desc { margin: 0; font-size: 0.94rem; color: #e2e8f0; max-width: 620px; }
+    .spot-cta {
+      background: var(--green);
+      color: #064e3b;
+      text-decoration: none;
+      font-weight: 900;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-size: 1rem;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(52, 211, 153, 0.25);
     }
 
     /* Filter Tabs */
     .filter-bar {
       display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
     }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--card);
-      border: 2px solid var(--border);
-      color: #cbd5e1;
-      padding: 10px 18px;
-      border-radius: 14px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 12px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
-      transition: all 0.15s;
     }
     .tab-btn.active {
-      background: rgba(56, 189, 248, 0.18);
+      background: var(--cyan);
+      color: #082f49;
       border-color: var(--cyan);
-      color: white;
     }
+    .safe-note { font-size: 0.82rem; color: var(--green); font-weight: 700; }
 
-    /* Games Grid */
+    /* Game Cards Grid */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
       gap: 18px;
+      margin-bottom: 28px;
     }
     .game-card {
       background: var(--card);
-      border: 2px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 22px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      transition: transform 0.16s, border-color 0.2s;
     }
-    .game-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--cyan);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-    }
+    .game-card:hover { transform: translateY(-4px); border-color: var(--cyan); }
+    .game-card.hidden { display: none; }
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 12px;
     }
     .subject-tag {
-      font-size: 0.78rem;
-      font-weight: 800;
+      font-size: 0.75rem;
+      font-weight: 900;
       text-transform: uppercase;
-      padding: 5px 10px;
-      border-radius: 8px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
-    .tag-maths { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
-    .tag-science { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
-    .game-stars {
+    .tag-maths { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+    .tag-science { background: rgba(167, 139, 250, 0.2); color: var(--purple); }
+    .diff-badge {
+      font-size: 0.76rem;
       font-weight: 800;
-      color: var(--gold);
-      font-size: 0.92rem;
+      color: var(--muted);
     }
-    .game-icon {
-      font-size: 2.5rem;
-      margin-bottom: 8px;
+    .game-icon { font-size: 2.5rem; margin-bottom: 6px; }
+    .game-card h2 { margin: 0 0 4px; font-size: 1.24rem; }
+    .topic-line { font-size: 0.84rem; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+    .game-desc { font-size: 0.92rem; color: #cbd5e1; line-height: 1.45; margin: 0 0 14px; }
+
+    .card-progress-wrap { margin-bottom: 14px; }
+    .card-progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
-    .game-card h2 {
-      margin: 0 0 6px;
-      font-size: 1.3rem;
+    .mini-track {
+      width: 100%;
+      height: 8px;
+      background: var(--card-inner);
+      border-radius: 999px;
+      overflow: hidden;
     }
-    .topic-line {
-      font-size: 0.85rem;
-      color: var(--green);
-      font-weight: 700;
-      margin-bottom: 8px;
+    .mini-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 999px;
+      transition: width 0.3s ease;
     }
-    .game-desc {
-      font-size: 0.94rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-      margin-bottom: 18px;
-    }
+
     .play-link {
       display: block;
       text-align: center;
-      text-decoration: none;
-      background: linear-gradient(135deg, #10b981, #059669);
+      background: linear-gradient(135deg, #2563eb, #0284c7);
       color: white;
+      text-decoration: none;
       font-weight: 800;
-      font-size: 1.05rem;
-      padding: 13px;
+      padding: 12px;
       border-radius: 14px;
-      transition: opacity 0.15s;
+      font-size: 0.98rem;
     }
-    .play-link:hover { opacity: 0.92; }
+    .play-link:hover { filter: brightness(1.1); }
 
     /* Footer */
     footer {
-      text-align: center;
-      padding: 20px 16px;
-      color: var(--muted);
-      font-size: 0.85rem;
       border-top: 1px solid var(--border);
-    }
-    footer button {
-      background: none;
-      border: none;
-      color: var(--cyan);
-      text-decoration: underline;
-      cursor: pointer;
-      font-size: 0.85rem;
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    /* Parental Gate & Parent Modal */
+    /* Parental Gate Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.88);
+      background: rgba(2, 6, 23, 0.86);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-overlay.open { display: flex; }
     .modal-card {
       background: var(--card);
       border: 2px solid var(--cyan);
       border-radius: 22px;
-      max-width: 480px;
+      max-width: 440px;
       width: 100%;
       padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-    }
-    .modal-card h3 { margin-top: 0; font-size: 1.35rem; color: var(--cyan); }
-    .gate-input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--bg-dark);
-      color: white;
-      font-size: 1.1rem;
-      margin: 12px 0;
       text-align: center;
-      font-weight: 800;
     }
-    .modal-btns {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .m-btn {
-      flex: 1;
-      padding: 11px;
-      border: none;
+    .gate-input {
+      width: 120px;
+      padding: 10px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      text-align: center;
       border-radius: 12px;
+      border: 2px solid var(--cyan);
+      background: var(--card-inner);
+      color: var(--gold);
+      margin: 10px 0;
+    }
+    .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .btn-modal {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
       font-weight: 800;
       cursor: pointer;
-    }
-    .m-primary { background: var(--cyan); color: #082f49; }
-    .m-danger { background: #ef4444; color: white; }
-    .m-close { background: #475569; color: white; }
-    .policy-box {
-      background: var(--bg-dark);
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: #cbd5e1;
-      margin: 12px 0;
-      max-height: 240px;
-      overflow-y: auto;
+      font-size: 0.92rem;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <nav>
-      <div class="logo-group">
-        <div class="logo-badge">⚛️</div>
+    <!-- Top Header -->
+    <header>
+      <div class="logo-wrap">
+        <div class="logo-icon">⚛️</div>
         <div>
-          <div class="logo-title">Atom &amp; Axis</div>
-          <div class="logo-sub">Interactive Maths &amp; Science Lab</div>
+          <h1 class="brand-title">Atom &amp; Axis</h1>
+          <div class="brand-sub">Grades 3–5 Interactive Maths &amp; Science Labs</div>
         </div>
       </div>
-      <div class="nav-actions">
-        <div class="star-counter" id="totalStarsBadge">⭐ 0 Total Stars</div>
-        <button class="parent-btn" onclick="openParentGate()">🔒 Parents &amp; Privacy</button>
+      <div class="header-actions">
+        <div class="total-stars-pill" id="totalStarsPill">⭐ 0 / 90 Stars</div>
+        <button class="btn-pill btn-install" id="installBtn">📲 Install App</button>
+        <button class="btn-pill" onclick="openParentGate()">🔒 Parent Zone</button>
       </div>
-    </nav>
+    </header>
 
-    <section class="hero">
-      <div>
-        <div class="grade-pill">Grades 3 – 5 • Learn by Doing</div>
-        <h1>Play with Maths &amp; Science, Don't Just Memorize It!</h1>
-        <p>
-          Mix alien potions, rescue sky creatures, repair clockwork towers, glide across canyons, and pilot a deep-sea submarine—every move powered by real Maths &amp; Science concepts.
-        </p>
+    <!-- Explorer Rank + Trophy Vault -->
+    <section class="meta-grid">
+      <div class="meta-card">
+        <div class="rank-top">
+          <button class="avatar-btn" id="activeAvatarBtn" onclick="toggleAvatarDrawer()" title="Change Explorer Avatar">🧪</button>
+          <div>
+            <div class="rank-label" id="rankTierLabel">Explorer Rank • Level 1</div>
+            <div class="rank-name" id="rankTitle">Lab Apprentice</div>
+            <div class="rank-next" id="rankNextHint">Earn 15 ⭐ to reach Junior Explorer!</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="rankProgressFill" style="width: 0%;"></div>
+        </div>
+
+        <!-- Unlockable Avatars Drawer -->
+        <div class="avatar-drawer" id="avatarDrawer">
+          <div style="font-size: 0.82rem; font-weight: 800; color: var(--cyan);">
+            Choose Your Explorer Avatar (Earn stars to unlock more!):
+          </div>
+          <div class="avatar-choices" id="avatarChoices"></div>
+        </div>
       </div>
-      <button class="install-btn" id="installAppBtn">📲 Install App</button>
+
+      <div class="meta-card">
+        <div class="vault-title">
+          <span>🏆 Explorer Trophy Vault</span>
+          <span id="badgeCountLabel" style="color: var(--muted);">0 / 6 Unlocked</span>
+        </div>
+        <div class="badges-grid" id="badgesGrid"></div>
+      </div>
     </section>
 
-    <div class="filter-bar">
-      <button class="tab-btn active" onclick="filterGames('all', this)">🌟 All Games (6)</button>
-      <button class="tab-btn" onclick="filterGames('maths', this)">📐 Maths Games (4)</button>
-      <button class="tab-btn" onclick="filterGames('science', this)">🔬 Science Games (2)</button>
-    </div>
-
-    <main class="games-grid" id="gamesGrid">
-      <!-- Game 1 -->
-      <article class="game-card" data-subject="maths">
-        <div>
-          <div class="card-top">
-            <span class="subject-tag tag-maths">Maths</span>
-            <span class="game-stars" id="stars-potion">⭐ 0 / 15</span>
-          </div>
-          <div class="game-icon">🧪</div>
-          <h2>Potion Fraction Foundry</h2>
-          <div class="topic-line">Topic: Fractions &amp; Equivalent Parts</div>
-          <p class="game-desc">
-            Combine unlabeled fraction flasks (1/2, 1/3, 1/4, 1/6, 1/8) to fill the alchemy vat to the exact target line without overflowing!
-          </p>
-        </div>
-        <a class="play-link" href="./games/potion-fraction-foundry/index.html">Play Game ➡️</a>
-      </article>
-
-      <!-- Game 2 -->
-      <article class="game-card" data-subject="maths">
-        <div>
-          <div class="card-top">
-            <span class="subject-tag tag-maths">Maths</span>
-            <span class="game-stars" id="stars-island">⭐ 0 / 15</span>
-          </div>
-          <div class="game-icon">🏝️</div>
-          <h2>Sky-Island Sanctuary</h2>
-          <div class="topic-line">Topic: Area &amp; Perimeter</div>
-          <p class="game-desc">
-            Plant grass meadows for endangered sky creatures that match both the required floor Area and outer fence Perimeter.
-          </p>
-        </div>
-        <a class="play-link" href="./games/sky-island-sanctuary/index.html">Play Game ➡️</a>
-      </article>
-
-      <!-- Game 3 -->
-      <article class="game-card" data-subject="maths">
-        <div>
-          <div class="card-top">
-            <span class="subject-tag tag-maths">Maths</span>
-            <span class="game-stars" id="stars-clock">⭐ 0 / 15</span>
-          </div>
-          <div class="game-icon">⚙️</div>
-          <h2>Clockwork Kaleidoscope</h2>
-          <div class="topic-line">Topic: Multiplication, Factors &amp; Symmetry</div>
-          <p class="game-desc">
-            Pick the missing gear factor to ring the tower bells and reflect crystal patterns across a vertical mirror axis.
-          </p>
-        </div>
-        <a class="play-link" href="./games/clockwork-kaleidoscope/index.html">Play Game ➡️</a>
-      </article>
-
-      <!-- Game 4 -->
-      <article class="game-card" data-subject="science">
-        <div>
-          <div class="card-top">
-            <span class="subject-tag tag-science">Science</span>
-            <span class="game-stars" id="stars-canyon">⭐ 0 / 15</span>
-          </div>
-          <div class="game-icon">🛷</div>
-          <h2>Cargo Glider Canyon</h2>
-          <div class="topic-line">Topic: Gravity, Forces &amp; Friction</div>
-          <p class="game-desc">
-            Swap track surfaces between slippery Ice, Wood, and high-friction Sand so your cargo sled stops softly inside Camp.
-          </p>
-        </div>
-        <a class="play-link" href="./games/cargo-glider-canyon/index.html">Play Game ➡️</a>
-      </article>
-
-      <!-- Game 5 -->
-      <article class="game-card" data-subject="science">
-        <div>
-          <div class="card-top">
-            <span class="subject-tag tag-science">Science</span>
-            <span class="game-stars" id="stars-sub">⭐ 0 / 15</span>
-          </div>
-          <div class="game-icon">🤿</div>
-          <h2>Robo-Sub Deep Sea Rescue</h2>
-          <div class="topic-line">Topic: Circuits &amp; States of Matter</div>
-          <p class="game-desc">
-            Bridge broken thruster wires using electrical conductors and heat or freeze water into Steam, Liquid, or Ice to rescue sea life.
-          </p>
-        </div>
-        <a class="play-link" href="./games/robo-sub-rescue/index.html">Play Game ➡️</a>
-      </article>
-      <!-- Game 6 -->
-<article class="game-card" data-subject="maths">
-  <div>
-    <div class="card-top">
-      <span class="subject-tag tag-maths">Maths</span>
-      <span class="game-stars" id="stars-bazaar">⭐ 0 / 15</span>
-    </div>
-    <div class="game-icon">🏪</div>
-    <h2>Bazaar Change &amp; Budget Lab</h2>
-    <div class="topic-line">Topic: Money, Budgeting &amp; Making Change (₹)</div>
-    <p class="game-desc">
-      Shop within your Rupee budget, hand over notes to the shopkeeper, and calculate the exact return change!
-    </p>
-  </div>
-  <a class="play-link" href="./games/bazaar-change-lab/index.html">Play Game ➡️</a>
-</article>
-    </main>
-  </div>
-
-  <footer>
-    © 2026 Atom &amp; Axis • 100% Kid-Safe • Zero Personal Data Collected •
-    <button onclick="openParentGate()">Parent Zone &amp; Privacy Policy</button>
-  </footer>
-
-  <!-- Parental Gate Modal -->
-  <div class="modal-overlay" id="gateModal">
-    <div class="modal-card">
-      <h3>🔒 Adult Verification (Parental Gate)</h3>
-      <p style="color:#cbd5e1; font-size:0.95rem;">
-        Please solve this adult math check to access Parent Settings &amp; Privacy Information:
-      </p>
-      <div id="gateQuestion" style="font-size:1.35rem; font-weight:900; color:var(--gold); text-align:center;"></div>
-      <input type="number" class="gate-input" id="gateAnswer" placeholder="Enter answer" />
-      <div id="gateError" style="color:#f87171; font-size:0.85rem; min-height:20px; text-align:center;"></div>
-      <div class="modal-btns">
-        <button class="m-btn m-close" onclick="closeModals()">Cancel</button>
-        <button class="m-btn m-primary" onclick="verifyGate()">Unlock Parent Zone</button>
+    <!-- Daily Rotating Game of the Day -->
+    <section class="spotlight-banner" id="spotlightBanner">
+      <div>
+        <div class="spot-tag">🌟 Today's Featured Lab</div>
+        <h2 class="spot-title" id="spotTitle">🏪 Bazaar Change &amp; Budget Lab</h2>
+        <p class="spot-desc" id="spotDesc">
+          Practice mental addition and subtraction with Indian Rupee notes &amp; coins at the local market!
+        </p>
       </div>
+      <a class="spot-cta" id="spotLink" href="./games/bazaar-change-lab/index.html">Play Today's Lab ➡️</a>
+    </section>
+
+    <!-- Subject Filter Tabs -->
+    <div class="filter-bar">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterGames('all', this)">All Labs (6)</button>
+        <button class="tab-btn" onclick="filterGames('maths', this)">📐 Maths (4)</button>
+        <button class="tab-btn" onclick="filterGames('science', this)">🔬 Science (2)</button>
+      </div>
+      <div class="safe-note">🛡️ 100% Ad-Free • Works Offline • Zero Data Collected</div>
     </div>
+
+    <!-- 6-Game Grid -->
+    <main class="games-grid" id="gamesGrid"></main>
+
+    <footer>
+      <div>© 2026 Atom &amp; Axis • Learn by Doing (NCERT / CBSE Aligned)</div>
+      <div>Progress saves automatically on this device</div>
+    </footer>
   </div>
 
-  <!-- Parent Dashboard & Privacy Policy Modal -->
+  <!-- Parental Gate & Parent Tools Modal -->
   <div class="modal-overlay" id="parentModal">
     <div class="modal-card">
-      <h3>👨‍👩‍👧 Atom &amp; Axis — Parent Zone</h3>
-      <div class="policy-box">
-        <strong>Child-Safe Privacy Policy:</strong><br/>
-        • <strong>Zero Data Collection:</strong> Atom &amp; Axis does not collect names, emails, phone numbers, locations, or photos from children.<br/>
-        • <strong>Local Device Storage Only:</strong> Earned stars are saved strictly inside this browser's local storage and are never transmitted to any external server.<br/>
-        • <strong>No Behavioral Ads or Trackers:</strong> This platform runs 100% free of third-party ad trackers.
+      <div id="gateLockView">
+        <h3 style="margin-top:0; color:var(--cyan);">🔒 Grown-Ups Only</h3>
+        <p style="font-size:0.95rem; color:#cbd5e1;" id="gateQuestion">Solve to unlock Parent Zone: 14 × 3 = ?</p>
+        <input type="number" inputmode="numeric" id="gateAnswer" class="gate-input" placeholder="?" />
+        <div id="gateError" style="color:#f87171; font-size:0.85rem; min-height:20px;"></div>
+        <div class="modal-btns">
+          <button class="btn-modal" style="background:var(--green); color:#064e3b;" onclick="verifyGate()">Unlock</button>
+          <button class="btn-modal" style="background:#475569; color:white;" onclick="closeParentModal()">Cancel</button>
+        </div>
       </div>
-      <div class="modal-btns">
-        <button class="m-btn m-danger" onclick="resetAllProgress()">🗑️ Reset All Stars</button>
-        <button class="m-btn m-close" onclick="closeModals()">Done</button>
+
+      <div id="parentToolsView" style="display:none;">
+        <h3 style="margin-top:0; color:var(--green);">👨‍👩‍👧 Parent &amp; Teacher Zone</h3>
+        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.45;" id="parentSummaryText"></p>
+        <div class="modal-btns">
+          <button class="btn-modal" style="background:var(--cyan); color:#082f49;" onclick="shareProgress()">📤 Share Progress Card</button>
+          <button class="btn-modal" style="background:#dc2626; color:white;" onclick="resetAllProgress()">🗑️ Reset All Stars</button>
+          <button class="btn-modal" style="background:#475569; color:white;" onclick="closeParentModal()">Close</button>
+        </div>
+        <div id="shareToast" style="color:var(--gold); font-size:0.84rem; margin-top:10px; min-height:18px;"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // Load star counts from all 6 games
-    function refreshStars() {
-      const sPotion = Number(localStorage.getItem("aa_potion_stars") || 0);
-      const sIsland = Number(localStorage.getItem("aa_island_stars") || 0);
-      const sClock  = Number(localStorage.getItem("aa_clock_stars") || 0);
-      const sCanyon = Number(localStorage.getItem("aa_canyon_stars") || 0);
-      const sSub    = Number(localStorage.getItem("aa_sub_stars") || 0);
-      const sBazaar = Number(localStorage.getItem("aa_bazaar_stars") || 0);
+    const GAMES = [
+      {
+        id: "bazaar",
+        title: "Bazaar Change & Budget Lab",
+        subject: "maths",
+        icon: "🏪",
+        difficulty: "●○○ Starter",
+        topic: "Class 3–5 Maths: Money (₹), Addition & Change",
+        desc: "Shop within your Rupee budget, hand over notes to the shopkeeper, and calculate exact return change!",
+        url: "./games/bazaar-change-lab/index.html",
+        keys: ["aa_bazaar_stars"]
+      },
+      {
+        id: "potion",
+        title: "Potion Fraction Foundry",
+        subject: "maths",
+        icon: "🧪",
+        difficulty: "●○○ Starter",
+        topic: "Class 3–5 Maths: Fractions & Equivalence",
+        desc: "Mix glowing crystal flasks with exact unit and equivalent fractions to brew magical alchemist potions.",
+        url: "./games/potion-fraction-foundry/index.html",
+        keys: ["aa_potion_stars", "potion_stars"]
+      },
+      {
+        id: "island",
+        title: "Sky-Island Sanctuary",
+        subject: "maths",
+        icon: "🏝️",
+        difficulty: "●●○ Explorer",
+        topic: "Class 4–5 Maths: Area, Perimeter & Arrays",
+        desc: "Design floating sky-habitats with exact square-unit areas and fence perimeters for rare cloud creatures.",
+        url: "./games/sky-island-sanctuary/index.html",
+        keys: ["aa_island_stars", "island_stars"]
+      },
+      {
+        id: "clockwork",
+        title: "Clockwork Kaleidoscope",
+        subject: "maths",
+        icon: "⚙️",
+        difficulty: "●●○ Explorer",
+        topic: "Class 3–5 Maths: Multiplication & Symmetry",
+        desc: "Align rotating gear ratios and mirror-symmetric tiles to power up the ancient observatory clock.",
+        url: "./games/clockwork-kaleidoscope/index.html",
+        keys: ["aa_clockwork_stars", "clockwork_stars"]
+      },
+      {
+        id: "glider",
+        title: "Cargo Glider Canyon",
+        subject: "science",
+        icon: "🪂",
+        difficulty: "●●○ Explorer",
+        topic: "Class 4–5 Science: Gravity, Wind & Forces",
+        desc: "Adjust launch angle, wing lift, and cargo mass to glide supplies across shifting canyon crosswinds.",
+        url: "./games/cargo-glider-canyon/index.html",
+        keys: ["aa_glider_stars", "glider_stars", "canyon_stars"]
+      },
+      {
+        id: "robosub",
+        title: "Robo-Sub Deep Sea Rescue",
+        subject: "science",
+        icon: "🤖",
+        difficulty: "●●● Challenge",
+        topic: "Class 5 Science: Circuits, Buoyancy & States of Matter",
+        desc: "Wire closed electrical circuits and tune ballast buoyancy to rescue deep-ocean explorer pods.",
+        url: "./games/robo-sub-rescue/index.html",
+        keys: ["aa_robosub_stars", "robosub_stars", "sub_stars"]
+      }
+    ];
 
-      document.getElementById("stars-potion").textContent = `⭐ ${sPotion} / 15`;
-      document.getElementById("stars-island").textContent = `⭐ ${sIsland} / 15`;
-      document.getElementById("stars-clock").textContent  = `⭐ ${sClock} / 15`;
-      document.getElementById("stars-canyon").textContent = `⭐ ${sCanyon} / 15`;
-      document.getElementById("stars-sub").textContent    = `⭐ ${sSub} / 15`;
+    const RANKS = [
+      { min: 0,  tier: "Level 1", name: "Lab Apprentice", next: 15 },
+      { min: 15, tier: "Level 2", name: "Junior Explorer", next: 30 },
+      { min: 30, tier: "Level 3", name: "Circuit Inventor", next: 50 },
+      { min: 50, tier: "Level 4", name: "Master Investigator", next: 75 },
+      { min: 75, tier: "Level 5", name: "Grand Atom & Axis Champion", next: 90 }
+    ];
 
-      const total = sPotion + sIsland + sClock + sCanyon + sSub + sBazaar;
-      document.getElementById("totalStarsBadge").textContent = `⭐ ${total} Total Stars`;
+    const AVATARS = [
+      { emoji: "🧪", req: 0 },
+      { emoji: "🤖", req: 0 },
+      { emoji: "🚀", req: 15 },
+      { emoji: "🦉", req: 30 },
+      { emoji: "🐉", req: 50 },
+      { emoji: "👑", req: 75 }
+    ];
+
+    function getGameStars(game) {
+      for (const k of game.keys) {
+        const val = Number(localStorage.getItem(k));
+        if (!isNaN(val) && val > 0) return Math.min(val, 15);
+      }
+      return 0;
+    }
+
+    function renderPortal() {
+      const gameStarsMap = {};
+      let totalStars = 0;
+      let mathsStars = 0;
+      let scienceStars = 0;
+
+      GAMES.forEach(g => {
+        const s = getGameStars(g);
+        gameStarsMap[g.id] = s;
+        totalStars += s;
+        if (g.subject === "maths") mathsStars += s;
+        if (g.subject === "science") scienceStars += s;
+      });
+
+      // 1. Header Total Stars
+      document.getElementById("totalStarsPill").textContent = `⭐ ${totalStars} / 90 Stars`;
+
+      // 2. Explorer Rank & Progress Bar
+      let currentRank = RANKS[0];
+      for (const r of RANKS) {
+        if (totalStars >= r.min) currentRank = r;
+      }
+      document.getElementById("rankTierLabel").textContent = `Explorer Rank • ${currentRank.tier}`;
+      document.getElementById("rankTitle").textContent = currentRank.name;
+
+      const pct = Math.min(100, Math.round((totalStars / 90) * 100));
+      document.getElementById("rankProgressFill").style.width = `${pct}%`;
+      document.getElementById("rankNextHint").textContent =
+        totalStars >= 90
+          ? "Maximum rank achieved! All 90 stars collected!"
+          : `Total Progress: ${totalStars}/90 ⭐ • Next milestone at ${currentRank.next} ⭐`;
+
+      // 3. Avatar Picker
+      const savedAvatar = localStorage.getItem("aa_selected_avatar") || "🧪";
+      document.getElementById("activeAvatarBtn").textContent = savedAvatar;
+      document.getElementById("avatarChoices").innerHTML = AVATARS.map(av => {
+        const unlocked = totalStars >= av.req;
+        const selected = savedAvatar === av.emoji;
+        return `
+          <button
+            class="av-choice ${selected ? "selected" : ""} ${unlocked ? "" : "locked"}"
+            onclick="selectAvatar('${av.emoji}', ${av.req}, ${totalStars})"
+          >
+            <span>${av.emoji}</span>
+            <span class="av-req">${unlocked ? "Ready" : av.req + " ⭐"}</span>
+          </button>
+        `;
+      }).join("");
+
+      // 4. Trophy Vault (6 Badges)
+      const badges = [
+        { emoji: "⚡", name: "First Spark", desc: "Earn 3+ stars", ok: totalStars >= 3 },
+        { emoji: "🏪", name: "Bazaar Boss", desc: "6+ stars in Money", ok: gameStarsMap.bazaar >= 6 },
+        { emoji: "📐", name: "Maths Whiz", desc: "20+ Maths stars", ok: mathsStars >= 20 },
+        { emoji: "🔬", name: "Lab Genius", desc: "12+ Science stars", ok: scienceStars >= 12 },
+        { emoji: "🔥", name: "Halfway Hero", desc: "45+ total stars", ok: totalStars >= 45 },
+        { emoji: "👑", name: "90-Star Legend", desc: "Complete all labs", ok: totalStars >= 90 }
+      ];
+      const unlockedCount = badges.filter(b => b.ok).length;
+      document.getElementById("badgeCountLabel").textContent = `${unlockedCount} / 6 Unlocked`;
+      document.getElementById("badgesGrid").innerHTML = badges.map(b => `
+        <div class="badge-item ${b.ok ? "unlocked" : ""}">
+          <div class="badge-emoji">${b.emoji}</div>
+          <div class="badge-name">${b.name}</div>
+          <div class="badge-desc">${b.desc}</div>
+        </div>
+      `).join("");
+
+      // 5. Daily Rotating Spotlight
+      const todayIndex = new Date().getDate() % GAMES.length;
+      const featured = GAMES[todayIndex];
+      document.getElementById("spotTitle").textContent = `${featured.icon} ${featured.title}`;
+      document.getElementById("spotDesc").textContent = featured.desc;
+      document.getElementById("spotLink").href = featured.url;
+
+      // 6. Render 6 Game Cards
+      const grid = document.getElementById("gamesGrid");
+      grid.innerHTML = GAMES.map(g => {
+        const s = gameStarsMap[g.id];
+        const barPct = Math.round((s / 15) * 100);
+        const tagClass = g.subject === "maths" ? "tag-maths" : "tag-science";
+        const tagText = g.subject === "maths" ? "Maths" : "Science";
+        return `
+          <article class="game-card" data-subject="${g.subject}">
+            <div>
+              <div class="card-top">
+                <span class="subject-tag ${tagClass}">${tagText}</span>
+                <span class="diff-badge">${g.difficulty}</span>
+              </div>
+              <div class="game-icon">${g.icon}</div>
+              <h2>${g.title}</h2>
+              <div class="topic-line">${g.topic}</div>
+              <p class="game-desc">${g.desc}</p>
+            </div>
+            <div>
+              <div class="card-progress-wrap">
+                <div class="card-progress-head">
+                  <span>Lab Mastery</span>
+                  <span style="color:var(--gold);">⭐ ${s} / 15</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill" style="width:${barPct}%;"></div>
+                </div>
+              </div>
+              <a class="play-link" href="${g.url}">${s > 0 ? "Continue Lab ➡️" : "Start Lab ➡️"}</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Update Parent Summary Text
+      document.getElementById("parentSummaryText").textContent =
+        `Current Learner Progress: ${totalStars} out of 90 Stars earned (${currentRank.name}) — Maths: ${mathsStars}/60 ⭐ | Science: ${scienceStars}/30 ⭐.`;
+    }
+
+    function toggleAvatarDrawer() {
+      document.getElementById("avatarDrawer").classList.toggle("open");
+    }
+
+    function selectAvatar(emoji, req, totalStars) {
+      if (totalStars < req) return;
+      localStorage.setItem("aa_selected_avatar", emoji);
+      renderPortal();
     }
 
     function filterGames(subject, btnEl) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btnEl.classList.add("active");
-
       document.querySelectorAll(".game-card").forEach(card => {
         if (subject === "all" || card.dataset.subject === subject) {
-          card.style.display = "flex";
+          card.classList.remove("hidden");
         } else {
-          card.style.display = "none";
+          card.classList.add("hidden");
         }
       });
     }
 
     // Parental Gate Logic
-    let expectedGateAnswer = 0;
+    let gateExpected = 42;
     function openParentGate() {
       const a = Math.floor(Math.random() * 8) + 12; // 12..19
       const b = Math.floor(Math.random() * 4) + 3;  // 3..6
-      const c = Math.floor(Math.random() * 9) + 4;  // 4..12
-      expectedGateAnswer = a * b + c;
-      document.getElementById("gateQuestion").textContent = `What is (${a} × ${b}) + ${c}?`;
+      gateExpected = a * b;
+      document.getElementById("gateQuestion").textContent = `Solve to unlock Parent Zone: ${a} × ${b} = ?`;
       document.getElementById("gateAnswer").value = "";
       document.getElementById("gateError").textContent = "";
-      document.getElementById("gateModal").classList.add("open");
+      document.getElementById("gateLockView").style.display = "block";
+      document.getElementById("parentToolsView").style.display = "none";
+      document.getElementById("parentModal").classList.add("open");
     }
 
     function verifyGate() {
       const val = Number(document.getElementById("gateAnswer").value);
-      if (val === expectedGateAnswer) {
-        document.getElementById("gateModal").classList.remove("open");
-        document.getElementById("parentModal").classList.add("open");
+      if (val === gateExpected) {
+        document.getElementById("gateLockView").style.display = "none";
+        document.getElementById("parentToolsView").style.display = "block";
       } else {
         document.getElementById("gateError").textContent = "Incorrect answer. Please try again.";
       }
     }
 
-    function resetAllProgress() {
-      ["aa_potion_stars", "aa_island_stars", "aa_clock_stars", "aa_canyon_stars", "aa_sub_stars"]
-        .forEach(k => localStorage.removeItem(k));
-      refreshStars();
-      closeModals();
-    }
-
-    function closeModals() {
-      document.getElementById("gateModal").classList.remove("open");
+    function closeParentModal() {
       document.getElementById("parentModal").classList.remove("open");
     }
 
-    // Register Offline PWA Service Worker
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+    async function shareProgress() {
+      const summary = document.getElementById("parentSummaryText").textContent;
+      const shareText = `⚛️ Atom & Axis Learning Update!\n${summary}\nPlay free at: ${window.location.href}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Atom & Axis Progress", text: shareText });
+          return;
+        } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareText);
+        document.getElementById("shareToast").textContent = "✅ Progress summary copied! Paste it into WhatsApp or Messages.";
+      } catch (e) {
+        document.getElementById("shareToast").textContent = shareText;
+      }
     }
 
-    // Handle "Install App" prompt on Android / Chrome / Edge
+    function resetAllProgress() {
+      GAMES.forEach(g => g.keys.forEach(k => localStorage.removeItem(k)));
+      localStorage.removeItem("aa_selected_avatar");
+      renderPortal();
+      closeParentModal();
+    }
+
+    // PWA Service Worker & Install Prompt
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      const btn = document.getElementById("installAppBtn");
+      const btn = document.getElementById("installBtn");
       btn.style.display = "inline-block";
       btn.onclick = async () => {
+        if (!deferredPrompt) return;
         deferredPrompt.prompt();
         await deferredPrompt.userChoice;
+        deferredPrompt = null;
         btn.style.display = "none";
       };
     });
 
-    refreshStars();
-    window.addEventListener("focus", refreshStars);
+    window.addEventListener("focus", renderPortal);
+    renderPortal();
   </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c64936894dcc4678a61d89c86a5943ac"}'></script><!-- End Cloudflare Web Analytics -->
+
+  <!-- Paste your Cloudflare Web Analytics <script> tag right below this line if desired -->
+
 </body>
 </html>
