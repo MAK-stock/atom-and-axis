@@ -11,9 +11,21 @@ if (!API_KEY) {
 
 const COUNT = Number(process.argv[2] || 2);
 const LEVELS_PATH = path.join(__dirname, "..", "games", "bazaar-change-lab", "levels.json");
+const ROOT_FALLBACK_PATH = path.join(__dirname, "..", "levels.json");
 
-const existingData = JSON.parse(fs.readFileSync(LEVELS_PATH, "utf8"));
-const existingLevels = existingData.levels || [];
+// Self-healing: load from games/bazaar-change-lab/levels.json, or fallback to root levels.json, or start empty
+let existingLevels = [];
+if (fs.existsSync(LEVELS_PATH)) {
+  const data = JSON.parse(fs.readFileSync(LEVELS_PATH, "utf8"));
+  existingLevels = Array.isArray(data) ? data : (data.levels || []);
+} else if (fs.existsSync(ROOT_FALLBACK_PATH)) {
+  const data = JSON.parse(fs.readFileSync(ROOT_FALLBACK_PATH, "utf8"));
+  existingLevels = Array.isArray(data) ? data : (data.levels || []);
+  console.log("Bootstrapped levels from root levels.json");
+} else {
+  console.log("No existing levels.json found; initializing fresh levels array.");
+}
+
 const nextShopNum = existingLevels.length + 1;
 
 const prompt = `
@@ -24,7 +36,7 @@ STRICT RULES (must pass automated validation):
 1. "wallet" must be a positive integer (e.g., 100, 150, 200, 250, or 500).
 2. "notes" must be an array of valid Indian Rupee notes/coins from [500, 200, 100, 50, 20, 10, 5, 2, 1] whose sum equals "wallet" EXACTLY.
 3. "items" must have 4 unique objects, each with:
-   - "id": short unique lowercase string (e.g. "s6_book")
+   - "id": short unique lowercase string (e.g. "s${nextShopNum}_book")
    - "emoji": single relevant emoji
    - "name": kid-friendly Indian shop item name
    - "price": positive integer
@@ -35,7 +47,7 @@ STRICT RULES (must pass automated validation):
 6. "recap": 1-2 encouraging sentences explaining the mental addition/subtraction trick for that level.
 
 Existing shop themes (avoid repeating exact themes):
-${existingLevels.map((l) => "- " + l.mission).join("\n")}
+${existingLevels.length ? existingLevels.map((l) => "- " + l.mission).join("\n") : "- None yet"}
 `;
 
 const responseSchema = {
@@ -102,9 +114,10 @@ async function run() {
     throw new Error("Gemini returned no levels.");
   }
 
+  fs.mkdirSync(path.dirname(LEVELS_PATH), { recursive: true });
   const updated = { levels: [...existingLevels, ...parsed.newLevels] };
   fs.writeFileSync(LEVELS_PATH, JSON.stringify(updated, null, 2) + "\n");
-  console.log(`Added ${parsed.newLevels.length} new level(s). Total levels: ${updated.levels.length}`);
+  console.log(`Saved ${updated.levels.length} total level(s) to ${LEVELS_PATH}`);
 }
 
 run().catch((err) => {
