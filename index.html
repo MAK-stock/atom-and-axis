@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="description" content="Atom & Axis — Free, ad-free interactive Maths & Science games for Grades 3–5." />
   <title>Atom &amp; Axis | Interactive Maths &amp; Science Labs (Grades 3–5)</title>
@@ -448,7 +448,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <div class="total-stars-pill" id="totalStarsPill">⭐ 0 / 90 Stars</div>
+        <div class="total-stars-pill" id="totalStarsPill">⭐ 0 Stars</div>
         <button class="btn-pill btn-install" id="installBtn">📲 Install App</button>
         <button class="btn-pill" onclick="openParentGate()">🔒 Parent Zone</button>
       </div>
@@ -462,7 +462,7 @@
           <div>
             <div class="rank-label" id="rankTierLabel">Explorer Rank • Level 1</div>
             <div class="rank-name" id="rankTitle">Lab Apprentice</div>
-            <div class="rank-next" id="rankNextHint">Earn 15 ⭐ to reach Junior Explorer!</div>
+            <div class="rank-next" id="rankNextHint">Earn stars to reach Junior Explorer!</div>
           </div>
         </div>
         <div class="progress-track">
@@ -499,17 +499,13 @@
       <a class="spot-cta" id="spotLink" href="./games/bazaar-change-lab/index.html">Play Today's Lab ➡️</a>
     </section>
 
-    <!-- Subject Filter Tabs -->
+    <!-- Subject Filter Tabs (built by js/portal.js from games.json) -->
     <div class="filter-bar">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="filterGames('all', this)">All Labs (6)</button>
-        <button class="tab-btn" onclick="filterGames('maths', this)">📐 Maths (4)</button>
-        <button class="tab-btn" onclick="filterGames('science', this)">🔬 Science (2)</button>
-      </div>
+      <div class="tabs" id="tabs"></div>
       <div class="safe-note">🛡️ 100% Ad-Free • Works Offline • Zero Data Collected</div>
     </div>
 
-    <!-- 6-Game Grid -->
+    <!-- Game Grid (built by js/portal.js from games.json) -->
     <main class="games-grid" id="gamesGrid"></main>
 
     <footer>
@@ -545,314 +541,8 @@
     </div>
   </div>
 
-  <script>
-    const GAMES = [
-      {
-        id: "bazaar",
-        title: "Bazaar Change & Budget Lab",
-        subject: "maths",
-        icon: "🏪",
-        difficulty: "●○○ Starter",
-        topic: "Class 3–5 Maths: Money (₹), Addition & Change",
-        desc: "Shop within your Rupee budget, hand over notes to the shopkeeper, and calculate exact return change!",
-        url: "./games/bazaar-change-lab/index.html",
-        keys: ["aa_bazaar_stars"]
-      },
-      {
-        id: "potion",
-        title: "Potion Fraction Foundry",
-        subject: "maths",
-        icon: "🧪",
-        difficulty: "●○○ Starter",
-        topic: "Class 3–5 Maths: Fractions & Equivalence",
-        desc: "Mix glowing crystal flasks with exact unit and equivalent fractions to brew magical alchemist potions.",
-        url: "./games/potion-fraction-foundry/index.html",
-        keys: ["aa_potion_stars", "potion_stars"]
-      },
-      {
-        id: "island",
-        title: "Sky-Island Sanctuary",
-        subject: "maths",
-        icon: "🏝️",
-        difficulty: "●●○ Explorer",
-        topic: "Class 4–5 Maths: Area, Perimeter & Arrays",
-        desc: "Design floating sky-habitats with exact square-unit areas and fence perimeters for rare cloud creatures.",
-        url: "./games/sky-island-sanctuary/index.html",
-        keys: ["aa_island_stars", "island_stars"]
-      },
-      {
-        id: "clockwork",
-        title: "Clockwork Kaleidoscope",
-        subject: "maths",
-        icon: "⚙️",
-        difficulty: "●●○ Explorer",
-        topic: "Class 3–5 Maths: Multiplication & Symmetry",
-        desc: "Align rotating gear ratios and mirror-symmetric tiles to power up the ancient observatory clock.",
-        url: "./games/clockwork-kaleidoscope/index.html",
-        keys: ["aa_clockwork_stars", "clockwork_stars"]
-      },
-      {
-        id: "glider",
-        title: "Cargo Glider Canyon",
-        subject: "science",
-        icon: "🪂",
-        difficulty: "●●○ Explorer",
-        topic: "Class 4–5 Science: Gravity, Wind & Forces",
-        desc: "Adjust launch angle, wing lift, and cargo mass to glide supplies across shifting canyon crosswinds.",
-        url: "./games/cargo-glider-canyon/index.html",
-        keys: ["aa_glider_stars", "glider_stars", "canyon_stars"]
-      },
-      {
-        id: "robosub",
-        title: "Robo-Sub Deep Sea Rescue",
-        subject: "science",
-        icon: "🤖",
-        difficulty: "●●● Challenge",
-        topic: "Class 5 Science: Circuits, Buoyancy & States of Matter",
-        desc: "Wire closed electrical circuits and tune ballast buoyancy to rescue deep-ocean explorer pods.",
-        url: "./games/robo-sub-rescue/index.html",
-        keys: ["aa_robosub_stars", "robosub_stars", "sub_stars"]
-      }
-    ];
+  <script src="./js/portal.js"></script>
 
-    const RANKS = [
-      { min: 0,  tier: "Level 1", name: "Lab Apprentice", next: 15 },
-      { min: 15, tier: "Level 2", name: "Junior Explorer", next: 30 },
-      { min: 30, tier: "Level 3", name: "Circuit Inventor", next: 50 },
-      { min: 50, tier: "Level 4", name: "Master Investigator", next: 75 },
-      { min: 75, tier: "Level 5", name: "Grand Atom & Axis Champion", next: 90 }
-    ];
-
-    const AVATARS = [
-      { emoji: "🧪", req: 0 },
-      { emoji: "🤖", req: 0 },
-      { emoji: "🚀", req: 15 },
-      { emoji: "🦉", req: 30 },
-      { emoji: "🐉", req: 50 },
-      { emoji: "👑", req: 75 }
-    ];
-
-    function getGameStars(game) {
-      for (const k of game.keys) {
-        const val = Number(localStorage.getItem(k));
-        if (!isNaN(val) && val > 0) return Math.min(val, 15);
-      }
-      return 0;
-    }
-
-    function renderPortal() {
-      const gameStarsMap = {};
-      let totalStars = 0;
-      let mathsStars = 0;
-      let scienceStars = 0;
-
-      GAMES.forEach(g => {
-        const s = getGameStars(g);
-        gameStarsMap[g.id] = s;
-        totalStars += s;
-        if (g.subject === "maths") mathsStars += s;
-        if (g.subject === "science") scienceStars += s;
-      });
-
-      // 1. Header Total Stars
-      document.getElementById("totalStarsPill").textContent = `⭐ ${totalStars} / 90 Stars`;
-
-      // 2. Explorer Rank & Progress Bar
-      let currentRank = RANKS[0];
-      for (const r of RANKS) {
-        if (totalStars >= r.min) currentRank = r;
-      }
-      document.getElementById("rankTierLabel").textContent = `Explorer Rank • ${currentRank.tier}`;
-      document.getElementById("rankTitle").textContent = currentRank.name;
-
-      const pct = Math.min(100, Math.round((totalStars / 90) * 100));
-      document.getElementById("rankProgressFill").style.width = `${pct}%`;
-      document.getElementById("rankNextHint").textContent =
-        totalStars >= 90
-          ? "Maximum rank achieved! All 90 stars collected!"
-          : `Total Progress: ${totalStars}/90 ⭐ • Next milestone at ${currentRank.next} ⭐`;
-
-      // 3. Avatar Picker
-      const savedAvatar = localStorage.getItem("aa_selected_avatar") || "🧪";
-      document.getElementById("activeAvatarBtn").textContent = savedAvatar;
-      document.getElementById("avatarChoices").innerHTML = AVATARS.map(av => {
-        const unlocked = totalStars >= av.req;
-        const selected = savedAvatar === av.emoji;
-        return `
-          <button
-            class="av-choice ${selected ? "selected" : ""} ${unlocked ? "" : "locked"}"
-            onclick="selectAvatar('${av.emoji}', ${av.req}, ${totalStars})"
-          >
-            <span>${av.emoji}</span>
-            <span class="av-req">${unlocked ? "Ready" : av.req + " ⭐"}</span>
-          </button>
-        `;
-      }).join("");
-
-      // 4. Trophy Vault (6 Badges)
-      const badges = [
-        { emoji: "⚡", name: "First Spark", desc: "Earn 3+ stars", ok: totalStars >= 3 },
-        { emoji: "🏪", name: "Bazaar Boss", desc: "6+ stars in Money", ok: gameStarsMap.bazaar >= 6 },
-        { emoji: "📐", name: "Maths Whiz", desc: "20+ Maths stars", ok: mathsStars >= 20 },
-        { emoji: "🔬", name: "Lab Genius", desc: "12+ Science stars", ok: scienceStars >= 12 },
-        { emoji: "🔥", name: "Halfway Hero", desc: "45+ total stars", ok: totalStars >= 45 },
-        { emoji: "👑", name: "90-Star Legend", desc: "Complete all labs", ok: totalStars >= 90 }
-      ];
-      const unlockedCount = badges.filter(b => b.ok).length;
-      document.getElementById("badgeCountLabel").textContent = `${unlockedCount} / 6 Unlocked`;
-      document.getElementById("badgesGrid").innerHTML = badges.map(b => `
-        <div class="badge-item ${b.ok ? "unlocked" : ""}">
-          <div class="badge-emoji">${b.emoji}</div>
-          <div class="badge-name">${b.name}</div>
-          <div class="badge-desc">${b.desc}</div>
-        </div>
-      `).join("");
-
-      // 5. Daily Rotating Spotlight
-      const todayIndex = new Date().getDate() % GAMES.length;
-      const featured = GAMES[todayIndex];
-      document.getElementById("spotTitle").textContent = `${featured.icon} ${featured.title}`;
-      document.getElementById("spotDesc").textContent = featured.desc;
-      document.getElementById("spotLink").href = featured.url;
-
-      // 6. Render 6 Game Cards
-      const grid = document.getElementById("gamesGrid");
-      grid.innerHTML = GAMES.map(g => {
-        const s = gameStarsMap[g.id];
-        const barPct = Math.round((s / 15) * 100);
-        const tagClass = g.subject === "maths" ? "tag-maths" : "tag-science";
-        const tagText = g.subject === "maths" ? "Maths" : "Science";
-        return `
-          <article class="game-card" data-subject="${g.subject}">
-            <div>
-              <div class="card-top">
-                <span class="subject-tag ${tagClass}">${tagText}</span>
-                <span class="diff-badge">${g.difficulty}</span>
-              </div>
-              <div class="game-icon">${g.icon}</div>
-              <h2>${g.title}</h2>
-              <div class="topic-line">${g.topic}</div>
-              <p class="game-desc">${g.desc}</p>
-            </div>
-            <div>
-              <div class="card-progress-wrap">
-                <div class="card-progress-head">
-                  <span>Lab Mastery</span>
-                  <span style="color:var(--gold);">⭐ ${s} / 15</span>
-                </div>
-                <div class="mini-track">
-                  <div class="mini-fill" style="width:${barPct}%;"></div>
-                </div>
-              </div>
-              <a class="play-link" href="${g.url}">${s > 0 ? "Continue Lab ➡️" : "Start Lab ➡️"}</a>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      // Update Parent Summary Text
-      document.getElementById("parentSummaryText").textContent =
-        `Current Learner Progress: ${totalStars} out of 90 Stars earned (${currentRank.name}) — Maths: ${mathsStars}/60 ⭐ | Science: ${scienceStars}/30 ⭐.`;
-    }
-
-    function toggleAvatarDrawer() {
-      document.getElementById("avatarDrawer").classList.toggle("open");
-    }
-
-    function selectAvatar(emoji, req, totalStars) {
-      if (totalStars < req) return;
-      localStorage.setItem("aa_selected_avatar", emoji);
-      renderPortal();
-    }
-
-    function filterGames(subject, btnEl) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btnEl.classList.add("active");
-      document.querySelectorAll(".game-card").forEach(card => {
-        if (subject === "all" || card.dataset.subject === subject) {
-          card.classList.remove("hidden");
-        } else {
-          card.classList.add("hidden");
-        }
-      });
-    }
-
-    // Parental Gate Logic
-    let gateExpected = 42;
-    function openParentGate() {
-      const a = Math.floor(Math.random() * 8) + 12; // 12..19
-      const b = Math.floor(Math.random() * 4) + 3;  // 3..6
-      gateExpected = a * b;
-      document.getElementById("gateQuestion").textContent = `Solve to unlock Parent Zone: ${a} × ${b} = ?`;
-      document.getElementById("gateAnswer").value = "";
-      document.getElementById("gateError").textContent = "";
-      document.getElementById("gateLockView").style.display = "block";
-      document.getElementById("parentToolsView").style.display = "none";
-      document.getElementById("parentModal").classList.add("open");
-    }
-
-    function verifyGate() {
-      const val = Number(document.getElementById("gateAnswer").value);
-      if (val === gateExpected) {
-        document.getElementById("gateLockView").style.display = "none";
-        document.getElementById("parentToolsView").style.display = "block";
-      } else {
-        document.getElementById("gateError").textContent = "Incorrect answer. Please try again.";
-      }
-    }
-
-    function closeParentModal() {
-      document.getElementById("parentModal").classList.remove("open");
-    }
-
-    async function shareProgress() {
-      const summary = document.getElementById("parentSummaryText").textContent;
-      const shareText = `⚛️ Atom & Axis Learning Update!\n${summary}\nPlay free at: ${window.location.href}`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "Atom & Axis Progress", text: shareText });
-          return;
-        } catch (e) {}
-      }
-      try {
-        await navigator.clipboard.writeText(shareText);
-        document.getElementById("shareToast").textContent = "✅ Progress summary copied! Paste it into WhatsApp or Messages.";
-      } catch (e) {
-        document.getElementById("shareToast").textContent = shareText;
-      }
-    }
-
-    function resetAllProgress() {
-      GAMES.forEach(g => g.keys.forEach(k => localStorage.removeItem(k)));
-      localStorage.removeItem("aa_selected_avatar");
-      renderPortal();
-      closeParentModal();
-    }
-
-    // PWA Service Worker & Install Prompt
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-    let deferredPrompt;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById("installBtn");
-      btn.style.display = "inline-block";
-      btn.onclick = async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        btn.style.display = "none";
-      };
-    });
-
-    window.addEventListener("focus", renderPortal);
-    renderPortal();
-  </script>
-
-  <!-- Paste your Cloudflare Web Analytics <script> tag right below this line if desired -->
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c64936894dcc4678a61d89c86a5943ac"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
