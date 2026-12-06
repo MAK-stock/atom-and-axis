@@ -1,4 +1,4 @@
-const CACHE_NAME = "atom-and-axis-v3"!)
+const CACHE_NAME = "atom-and-axis-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const ASSETS = [
   "./games/clockwork-kaleidoscope/index.html",
   "./games/cargo-glider-canyon/index.html",
   "./games/robo-sub-rescue/index.html",
-  "./games/bazaar-change-lab/index.html"
+  "./games/bazaar-change-lab/index.html",
   "./js/lab-enhancements.js"
 ];
 
