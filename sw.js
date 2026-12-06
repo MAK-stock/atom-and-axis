@@ -1,4 +1,4 @@
-const CACHE_NAME = "atom-and-axis-v2";
+const CACHE_NAME = "atom-and-axis-v3"!)
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./games/cargo-glider-canyon/index.html",
   "./games/robo-sub-rescue/index.html",
   "./games/bazaar-change-lab/index.html"
+  "./js/lab-enhancements.js"
 ];
 
 // Install: cache core files safely without failing if one file is still deploying
