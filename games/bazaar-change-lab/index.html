@@ -1007,7 +1007,20 @@
       }
     }
 
-    loadLevel(0);
+   (async function initBazaar() {
+      try {
+        const res = await fetch("./levels.json", { cache: "no-cache" });
+        if (res.ok) {
+          const data = await res.json();
+          const loaded = Array.isArray(data) ? data : data.levels;
+          if (Array.isArray(loaded) && loaded.length > 0) {
+            LEVELS.length = 0;
+            LEVELS.push(...loaded);
+          }
+        }
+      } catch (e) {}
+      loadLevel(0);
+    })();
   </script>
 </body>
 </html>
