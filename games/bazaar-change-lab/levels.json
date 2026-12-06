@@ -5,12 +5,38 @@
       "wallet": 100,
       "minItems": 2,
       "minSavings": 1,
-      "notes": [100],
+      "notes": [
+        100
+      ],
       "items": [
-        { "id": "nb", "emoji": "📓", "name": "Notebook", "price": 46, "required": true },
-        { "id": "pen", "emoji": "🖊️", "name": "Gel Pen", "price": 32, "required": false },
-        { "id": "box", "emoji": "🧰", "name": "Geometry Box", "price": 65, "required": false },
-        { "id": "era", "emoji": "🧼", "name": "Art Eraser", "price": 18, "required": false }
+        {
+          "id": "nb",
+          "emoji": "📓",
+          "name": "Notebook",
+          "price": 46,
+          "required": true
+        },
+        {
+          "id": "pen",
+          "emoji": "🖊️",
+          "name": "Gel Pen",
+          "price": 32,
+          "required": false
+        },
+        {
+          "id": "box",
+          "emoji": "🧰",
+          "name": "Geometry Box",
+          "price": 65,
+          "required": false
+        },
+        {
+          "id": "era",
+          "emoji": "🧼",
+          "name": "Art Eraser",
+          "price": 18,
+          "required": false
+        }
       ],
       "recap": "Great mental maths! First add the item prices together to get the total bill, then subtract (Cash Paid − Total Bill) to verify your exact change."
     },
@@ -19,12 +45,39 @@
       "wallet": 100,
       "minItems": 2,
       "minSavings": 10,
-      "notes": [50, 50],
+      "notes": [
+        50,
+        50
+      ],
       "items": [
-        { "id": "man", "emoji": "🥭", "name": "Alphonso Mangoes", "price": 54, "required": true },
-        { "id": "ban", "emoji": "🍌", "name": "Bananas (6)", "price": 29, "required": false },
-        { "id": "app", "emoji": "🍎", "name": "Red Apples", "price": 48, "required": false },
-        { "id": "gua", "emoji": "🍐", "name": "Fresh Guavas", "price": 33, "required": false }
+        {
+          "id": "man",
+          "emoji": "🥭",
+          "name": "Alphonso Mangoes",
+          "price": 54,
+          "required": true
+        },
+        {
+          "id": "ban",
+          "emoji": "🍌",
+          "name": "Bananas (6)",
+          "price": 29,
+          "required": false
+        },
+        {
+          "id": "app",
+          "emoji": "🍎",
+          "name": "Red Apples",
+          "price": 48,
+          "required": false
+        },
+        {
+          "id": "gua",
+          "emoji": "🍐",
+          "name": "Fresh Guavas",
+          "price": 33,
+          "required": false
+        }
       ],
       "recap": "Tip for fast subtraction: Count up from your bill to the next ten (e.g., 83 → 90 is +7), then count up to ₹100 (+10) to find the change!"
     },
@@ -33,12 +86,38 @@
       "wallet": 200,
       "minItems": 2,
       "minSavings": 25,
-      "notes": [200],
+      "notes": [
+        200
+      ],
       "items": [
-        { "id": "fb", "emoji": "⚽", "name": "Mini Football", "price": 115, "required": true },
-        { "id": "skp", "emoji": "🪢", "name": "Skipping Rope", "price": 47, "required": false },
-        { "id": "bat", "emoji": "🏏", "name": "Cricket Bat", "price": 95, "required": false },
-        { "id": "bot", "emoji": "🧴", "name": "Sports Bottle", "price": 58, "required": false }
+        {
+          "id": "fb",
+          "emoji": "⚽",
+          "name": "Mini Football",
+          "price": 115,
+          "required": true
+        },
+        {
+          "id": "skp",
+          "emoji": "🪢",
+          "name": "Skipping Rope",
+          "price": 47,
+          "required": false
+        },
+        {
+          "id": "bat",
+          "emoji": "🏏",
+          "name": "Cricket Bat",
+          "price": 95,
+          "required": false
+        },
+        {
+          "id": "bot",
+          "emoji": "🧴",
+          "name": "Sports Bottle",
+          "price": 58,
+          "required": false
+        }
       ],
       "recap": "Budgeting means checking (Wallet − Total Bill ≥ Savings Goal) before you pay! Then subtract your bill from ₹200 to check your change."
     },
@@ -47,12 +126,39 @@
       "wallet": 150,
       "minItems": 3,
       "minSavings": 1,
-      "notes": [100, 50],
+      "notes": [
+        100,
+        50
+      ],
       "items": [
-        { "id": "mag", "emoji": "🔍", "name": "Magnifying Glass", "price": 43, "required": true },
-        { "id": "bat", "emoji": "🔋", "name": "9V Battery", "price": 36, "required": false },
-        { "id": "led", "emoji": "💡", "name": "LED Bulbs (2)", "price": 28, "required": false },
-        { "id": "cmp", "emoji": "🧭", "name": "Pocket Compass", "price": 52, "required": false }
+        {
+          "id": "mag",
+          "emoji": "🔍",
+          "name": "Magnifying Glass",
+          "price": 43,
+          "required": true
+        },
+        {
+          "id": "bat",
+          "emoji": "🔋",
+          "name": "9V Battery",
+          "price": 36,
+          "required": false
+        },
+        {
+          "id": "led",
+          "emoji": "💡",
+          "name": "LED Bulbs (2)",
+          "price": 28,
+          "required": false
+        },
+        {
+          "id": "cmp",
+          "emoji": "🧭",
+          "name": "Pocket Compass",
+          "price": 52,
+          "required": false
+        }
       ],
       "recap": "Adding 3 prices together first gives your total MRP. Subtracting that sum from the notes you handed over gives your exact return change!"
     },
@@ -61,14 +167,125 @@
       "wallet": 500,
       "minItems": 3,
       "minSavings": 80,
-      "notes": [500],
+      "notes": [
+        500
+      ],
       "items": [
-        { "id": "kit", "emoji": "🔬", "name": "Junior Science Kit", "price": 245, "required": true },
-        { "id": "atl", "emoji": "🗺️", "name": "World Atlas", "price": 89, "required": false },
-        { "id": "puz", "emoji": "🧩", "name": "3D Globe Puzzle", "price": 120, "required": false },
-        { "id": "bk", "emoji": "📚", "name": "Space Encyclopedia", "price": 74, "required": false }
+        {
+          "id": "kit",
+          "emoji": "🔬",
+          "name": "Junior Science Kit",
+          "price": 245,
+          "required": true
+        },
+        {
+          "id": "atl",
+          "emoji": "🗺️",
+          "name": "World Atlas",
+          "price": 89,
+          "required": false
+        },
+        {
+          "id": "puz",
+          "emoji": "🧩",
+          "name": "3D Globe Puzzle",
+          "price": 120,
+          "required": false
+        },
+        {
+          "id": "bk",
+          "emoji": "📚",
+          "name": "Space Encyclopedia",
+          "price": 74,
+          "required": false
+        }
       ],
       "recap": "You mastered Indian Rupee addition, budgeting, and change calculation without a calculator!"
+    },
+    {
+      "mission": "You have ₹250. Buy the Gulab Jamun Box (₹135) and at least 2 items total, saving at least ₹40!",
+      "wallet": 250,
+      "minItems": 2,
+      "minSavings": 40,
+      "notes": [
+        100,
+        100,
+        50
+      ],
+      "items": [
+        {
+          "id": "gulab_jamun",
+          "emoji": "🍯",
+          "name": "Gulab Jamun Box",
+          "price": 135,
+          "required": true
+        },
+        {
+          "id": "kaju_katli",
+          "emoji": "🍬",
+          "name": "Kaju Katli Pack",
+          "price": 120,
+          "required": false
+        },
+        {
+          "id": "jalebi",
+          "emoji": "🥨",
+          "name": "Crispy Jalebi",
+          "price": 45,
+          "required": false
+        },
+        {
+          "id": "samosa",
+          "emoji": "🥟",
+          "name": "Samosa Plate",
+          "price": 30,
+          "required": false
+        }
+      ],
+      "recap": "Subtract your savings target first: ₹250 - ₹40 = ₹210 maximum spend. Pair ₹135 with smaller snacks under ₹75 to keep extra change!"
+    },
+    {
+      "mission": "You have ₹150. Buy at least 3 items total including the Terracotta Pot (₹55), while saving at least ₹20!",
+      "wallet": 150,
+      "minItems": 3,
+      "minSavings": 20,
+      "notes": [
+        100,
+        20,
+        20,
+        10
+      ],
+      "items": [
+        {
+          "id": "pot",
+          "emoji": "🪴",
+          "name": "Terracotta Pot",
+          "price": 55,
+          "required": true
+        },
+        {
+          "id": "ceramic_vase",
+          "emoji": "🏺",
+          "name": "Ceramic Planter",
+          "price": 95,
+          "required": false
+        },
+        {
+          "id": "seeds",
+          "emoji": "🌻",
+          "name": "Flowering Seeds",
+          "price": 32,
+          "required": false
+        },
+        {
+          "id": "plant_food",
+          "emoji": "🌿",
+          "name": "Organic Plant Food",
+          "price": 38,
+          "required": false
+        }
+      ],
+      "recap": "Add friendly round numbers first: ₹32 + ₹38 = ₹70, then add ₹55 to get ₹125 total. That leaves ₹25 in savings, beating your ₹20 goal!"
     }
   ]
 }

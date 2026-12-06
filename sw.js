@@ -1,18 +1,23 @@
-const CACHE_NAME = "atom-and-axis-v3";
+// GENERATED into sw.js by scripts/build-sw.js. Edit this template, not sw.js.
+const CACHE_NAME = "atom-and-axis-f2a7692a";
 const ASSETS = [
   "./",
-  "./index.html",
-  "./manifest.json",
-  "./games/potion-fraction-foundry/index.html",
-  "./games/sky-island-sanctuary/index.html",
-  "./games/clockwork-kaleidoscope/index.html",
-  "./games/cargo-glider-canyon/index.html",
-  "./games/robo-sub-rescue/index.html",
+  "./games.json",
   "./games/bazaar-change-lab/index.html",
-  "./js/lab-enhancements.js"
+  "./games/bazaar-change-lab/levels.json",
+  "./games/cargo-glider-canyon/index.html",
+  "./games/clockwork-kaleidoscope/index.html",
+  "./games/potion-fraction-foundry/index.html",
+  "./games/potion-fraction-foundry/potion-game.html",
+  "./games/robo-sub-rescue/index.html",
+  "./games/sky-island-sanctuary/index.html",
+  "./index.html",
+  "./js/lab-enhancements.js",
+  "./js/portal.js",
+  "./manifest.json"
 ];
 
-// Install: cache core files safely without failing if one file is still deploying
+// Install: cache files safely without failing if one is missing
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -22,18 +27,16 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate: delete old v1 caches immediately
+// Activate: delete old caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
 
-// Fetch: Always try live network first; fall back to cache when offline (never throws ERR_FAILED)
+// Fetch: network first, fall back to cache when offline
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
