@@ -12,6 +12,7 @@
       --gold: #fbbf24;
       --green: #34d399;
       --cyan: #38bdf8;
+      --purple: #a78bfa;
       --red: #f87171;
       --orange: #fb923c;
       --text: #f9fafb;
@@ -56,14 +57,26 @@
       font-weight: 700;
     }
     h1 { margin: 2px 0 0; font-size: 1.45rem; }
-    .stats { display: flex; gap: 10px; align-items: center; }
+    .stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .pill {
       background: var(--panel-inner);
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       border: 1px solid #374151;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .pill-btn {
+      cursor: pointer;
+      border-color: var(--purple);
+      color: #e9d5ff;
+      background: rgba(167, 139, 250, 0.16);
+    }
+    .pill-portal {
+      border-color: var(--cyan);
+      color: var(--cyan);
     }
 
     /* Mission Banner */
@@ -79,16 +92,27 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .mission-text { font-size: 1.04rem; line-height: 1.4; max-width: 600px; }
+    .mission-text { font-size: 1.03rem; line-height: 1.4; flex: 1; min-width: 240px; }
+    .mission-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn-voice {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-voice:active { transform: scale(0.96); }
     .wallet-badge {
       background: rgba(251, 191, 36, 0.16);
       color: var(--gold);
       border: 2px solid var(--gold);
-      padding: 8px 14px;
-      border-radius: 14px;
-      font-size: 1.05rem;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 1.02rem;
       font-weight: 900;
-      text-align: center;
     }
 
     /* Step Indicator */
@@ -372,6 +396,15 @@
       padding: 14px 28px;
       width: 100%;
     }
+    .btn-endless {
+      background: rgba(167, 139, 250, 0.2);
+      color: #e9d5ff;
+      border: 1px solid var(--purple);
+      font-size: 1rem;
+      padding: 12px 20px;
+      width: 100%;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
@@ -382,6 +415,8 @@
         <h1>🏪 Bazaar Change &amp; Budget Lab</h1>
       </div>
       <div class="stats">
+        <a class="pill pill-portal" href="../../index.html">🏠 Portal</a>
+        <button class="pill pill-btn" onclick="startEndlessShop()">♾️ Endless Mode</button>
         <div class="pill" id="levelPill">Shop 1 / 5</div>
         <div class="pill" id="starsPill">⭐ 0</div>
       </div>
@@ -391,7 +426,10 @@
       <div class="mission-text" id="missionText">
         Pick items within your budget, hand over a note to the shopkeeper, and calculate your exact change back!
       </div>
-      <div class="wallet-badge" id="walletBadge">Wallet: ₹100</div>
+      <div class="mission-right">
+        <button class="btn-voice" onclick="readMissionAloud()" title="Read instructions aloud">🔊 Listen</button>
+        <div class="wallet-badge" id="walletBadge">Wallet: ₹100</div>
+      </div>
     </div>
 
     <div class="steps-bar">
@@ -401,10 +439,8 @@
     </div>
 
     <div class="arena">
-      <!-- Left Panel: Shop Shelf OR Counter Payment/Change -->
       <div class="card-box" id="leftWorkspace"></div>
 
-      <!-- Right Panel: Shopkeeper's Bill & Math Prompt -->
       <div class="card-box">
         <div>
           <div class="box-title">
@@ -434,6 +470,7 @@
       <p id="summaryText" style="font-size: 1.12rem; font-weight: 800;"></p>
       <div class="recap-box" id="recapText"></div>
       <button class="btn btn-next" id="nextLevelBtn" onclick="nextLevel()">Next Shop ➡️</button>
+      <button class="btn btn-endless" onclick="startEndlessShop()">♾️ New Random Endless Shop</button>
     </div>
   </div>
 
@@ -507,8 +544,21 @@
           { id: "puz", emoji: "🧩", name: "3D Globe Puzzle", price: 120, required: false },
           { id: "bk",  emoji: "📚", name: "Space Encyclopedia", price: 74, required: false }
         ],
-        recap: "You mastered Indian Rupee addition, budgeting, and change calculation without a calculator!"
+        recap: "You mastered Indian Rupee addition, budgeting, and change calculation! Try Endless Mode for unlimited random shops!"
       }
+    ];
+
+    const ENDLESS_CATALOG = [
+      { emoji: "🎒", name: "School Backpack" },
+      { emoji: "🎨", name: "Watercolour Set" },
+      { emoji: "🔭", name: "Pocket Telescope" },
+      { emoji: "🪀", name: "Wooden Yo-Yo" },
+      { emoji: "🪴", name: "Terrarium Kit" },
+      { emoji: "🧮", name: "Abacus Frame" },
+      { emoji: "🎲", name: "Math Board Game" },
+      { emoji: "🍉", name: "Fresh Watermelon" },
+      { emoji: "🥪", name: "Tiffin Lunchbox" },
+      { emoji: "🎧", name: "Study Headphones" }
     ];
 
     const DENOMINATIONS = [
@@ -523,13 +573,26 @@
     ];
 
     let currentIdx = 0;
-    let phase = 1; // 1 = Shop, 2 = Pay Cash, 3 = Calculate & Collect Change
+    let activeLevel = LEVELS[0];
+    let isEndless = false;
+    let endlessCount = 0;
+    let phase = 1;
     let cart = [];
     let paidNotes = [];
     let changeNotes = [];
     let typedChangeValue = "";
     let stars = Number(localStorage.getItem("aa_bazaar_stars") || 0);
     let showHint = false;
+
+    function readMissionAloud() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const text = document.getElementById("missionText").textContent.replace(/₹/g, " Rupees ");
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.92;
+      utter.pitch = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
 
     function playTone(freq, type = "sine", duration = 0.16) {
       try {
@@ -558,8 +621,52 @@
       return changeNotes.reduce((sum, n) => sum + n, 0);
     }
 
+    function generateEndlessLevel() {
+      endlessCount++;
+      const presets = [
+        { wallet: 100, notes: [100], baseRange: [34, 48], addRange: [17, 39], savings: 10 },
+        { wallet: 200, notes: [200], baseRange: [75, 108], addRange: [34, 68], savings: 20 },
+        { wallet: 500, notes: [500], baseRange: [185, 245], addRange: [65, 145], savings: 50 }
+      ];
+      const p = presets[Math.floor(Math.random() * presets.length)];
+      const shuffled = [...ENDLESS_CATALOG].sort(() => Math.random() - 0.5).slice(0, 4);
+
+      const p0 = Math.floor(Math.random() * (p.baseRange[1] - p.baseRange[0] + 1)) + p.baseRange[0];
+      const p1 = Math.floor(Math.random() * (p.addRange[1] - p.addRange[0] + 1)) + p.addRange[0];
+      const p2 = p.wallet - p0 - p.savings + 12; // Intentionally over-budget decoy item!
+      const p3 = Math.floor(Math.random() * (p.addRange[1] - p.addRange[0] + 1)) + p.addRange[0];
+
+      return {
+        mission: `♾️ Endless Shop #${endlessCount}: You have ₹${p.wallet}. Buy ${shuffled[0].name} (₹${p0}) plus 1 more item while saving at least ₹${p.savings}!`,
+        wallet: p.wallet,
+        minItems: 2,
+        minSavings: p.savings,
+        notes: p.notes,
+        items: [
+          { id: "e0", emoji: shuffled[0].emoji, name: shuffled[0].name, price: p0, required: true },
+          { id: "e1", emoji: shuffled[1].emoji, name: shuffled[1].name, price: p1, required: false },
+          { id: "e2", emoji: shuffled[2].emoji, name: shuffled[2].name, price: p2, required: false },
+          { id: "e3", emoji: shuffled[3].emoji, name: shuffled[3].name, price: p3, required: false }
+        ],
+        recap: `Awesome Endless Practice! Keep sharpening your mental addition and subtraction with new shops anytime.`
+      };
+    }
+
+    function startEndlessShop() {
+      document.getElementById("recapModal").classList.remove("open");
+      isEndless = true;
+      activeLevel = generateEndlessLevel();
+      resetRoundState();
+    }
+
     function loadLevel(idx) {
+      isEndless = false;
       currentIdx = idx;
+      activeLevel = LEVELS[idx];
+      resetRoundState();
+    }
+
+    function resetRoundState() {
       phase = 1;
       cart = [];
       paidNotes = [];
@@ -567,26 +674,25 @@
       typedChangeValue = "";
       showHint = false;
 
-      const lvl = LEVELS[idx];
-      document.getElementById("levelPill").textContent = `Shop ${idx + 1} / ${LEVELS.length}`;
+      document.getElementById("levelPill").textContent = isEndless
+        ? `♾️ Endless #${endlessCount}`
+        : `Shop ${currentIdx + 1} / ${LEVELS.length}`;
       document.getElementById("starsPill").textContent = `⭐ ${stars}`;
-      document.getElementById("missionText").textContent = lvl.mission;
-      document.getElementById("walletBadge").textContent = `Wallet: ₹${lvl.wallet}`;
+      document.getElementById("missionText").textContent = activeLevel.mission;
+      document.getElementById("walletBadge").textContent = `Wallet: ₹${activeLevel.wallet}`;
       document.getElementById("hintBox").classList.remove("visible");
 
       renderAll();
     }
 
     function renderAll() {
-      const lvl = LEVELS[currentIdx];
+      const lvl = activeLevel;
       const bill = getBillTotal();
 
-      // Update Step Chips
       document.getElementById("chip1").className = "step-chip" + (phase === 1 ? " active" : " done");
       document.getElementById("chip2").className = "step-chip" + (phase === 2 ? " active" : phase > 2 ? " done" : "");
       document.getElementById("chip3").className = "step-chip" + (phase === 3 ? " active" : "");
 
-      // Update Receipt (Do NOT auto-sum while shopping in Phase 1 so kids add prices!)
       const receiptBox = document.getElementById("receiptBox");
       if (cart.length === 0) {
         receiptBox.innerHTML = `<div style="color:#6b7280; text-align:center; padding-top:36px;">Basket is empty</div>`;
@@ -609,7 +715,6 @@
       const hintBox = document.getElementById("hintBox");
 
       if (phase === 1) {
-        // PHASE 1: SHOP SHELF
         leftWork.innerHTML = `
           <div class="box-title">
             <span>🛍️ Shop Shelf (Tap to Add / Remove)</span>
@@ -641,8 +746,6 @@
           <button class="btn btn-hint" onclick="toggleHint()">💡 Addition Hint</button>
         `;
       } else if (phase === 2) {
-        // PHASE 2: HAND OVER NOTES TO SHOPKEEPER
-        const paid = getPaidTotal();
         leftWork.innerHTML = `
           <div class="box-title">
             <span>💵 Your Wallet Notes</span>
@@ -680,7 +783,6 @@
           <button class="btn btn-secondary" onclick="backToShop()">⬅️ Edit Basket</button>
         `;
       } else if (phase === 3) {
-        // PHASE 3: KID CALCULATES RETURN CHANGE WITHOUT LIVE SUM ON SCREEN
         const paid = getPaidTotal();
         const nextTen = Math.ceil(bill / 10) * 10;
 
@@ -742,13 +844,12 @@
     }
 
     function toggleItem(id) {
-      const lvl = LEVELS[currentIdx];
       const existingIdx = cart.findIndex(i => i.id === id);
       if (existingIdx >= 0) {
         cart.splice(existingIdx, 1);
         playTone(320, "sine", 0.12);
       } else {
-        const item = lvl.items.find(i => i.id === id);
+        const item = activeLevel.items.find(i => i.id === id);
         cart.push(item);
         playTone(540, "triangle", 0.14);
       }
@@ -756,7 +857,7 @@
     }
 
     function goToPayment() {
-      const lvl = LEVELS[currentIdx];
+      const lvl = activeLevel;
       const bill = getBillTotal();
       const hasRequired = lvl.items.filter(i => i.required).every(req => cart.some(c => c.id === req.id));
 
@@ -802,9 +903,8 @@
     }
 
     function addPaymentNote(noteIdx) {
-      const lvl = LEVELS[currentIdx];
-      if (paidNotes.length >= lvl.notes.length) return;
-      paidNotes.push(lvl.notes[noteIdx]);
+      if (paidNotes.length >= activeLevel.notes.length) return;
+      paidNotes.push(activeLevel.notes[noteIdx]);
       playTone(580, "triangle", 0.14);
       renderAll();
     }
@@ -879,7 +979,6 @@
         return;
       }
 
-      // Level Completed!
       stars += 3;
       localStorage.setItem("aa_bazaar_stars", stars);
       document.getElementById("starsPill").textContent = `⭐ ${stars}`;
@@ -888,9 +987,9 @@
 
       document.getElementById("summaryText").textContent =
         `Spot on! ₹${paid} − ₹${bill} = ₹${expected} Return Change!`;
-      document.getElementById("recapText").textContent = LEVELS[currentIdx].recap;
+      document.getElementById("recapText").textContent = activeLevel.recap;
       document.getElementById("nextLevelBtn").textContent =
-        currentIdx < LEVELS.length - 1 ? "Next Shop ➡️" : "Play Again 🔄";
+        isEndless ? "Back to Story Shops 🏪" : (currentIdx < LEVELS.length - 1 ? "Next Shop ➡️" : "Play Story Shops Again 🔄");
       document.getElementById("recapModal").classList.add("open");
     }
 
@@ -901,11 +1000,14 @@
 
     function nextLevel() {
       document.getElementById("recapModal").classList.remove("open");
-      loadLevel((currentIdx + 1) % LEVELS.length);
+      if (isEndless) {
+        loadLevel(0);
+      } else {
+        loadLevel((currentIdx + 1) % LEVELS.length);
+      }
     }
 
     loadLevel(0);
   </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c64936894dcc4678a61d89c86a5943ac"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
