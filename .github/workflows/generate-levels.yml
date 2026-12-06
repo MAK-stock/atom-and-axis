@@ -1,0 +1,51 @@
+name: AI Level Generator (Gemini)
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of new Bazaar levels to generate"
+        required: true
+        default: "2"
+  schedule:
+    - cron: "30 3 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate new levels with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-levels.js "${{ github.event.inputs.count || '2' }}"
+
+      - name: Validate generated levels
+        run: node scripts/validate-levels.js games/bazaar-change-lab/levels.json
+
+      - name: Rebuild Service Worker cache manifest
+        run: node scripts/build-sw.js
+
+      - name: Open Pull Request for review
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "feat(bazaar): add AI-generated levels"
+          branch: ai/new-bazaar-levels
+          delete-branch: true
+          title: "🏪 New AI-Generated Bazaar Levels"
+          body: |
+            ### Automated Level Generation Summary
+            - Generated new levels via **Gemini 2.5 Flash**
+            - Passed all solvability, wallet note, and price checks in `scripts/validate-levels.js`
+            - Rebuilt `sw.js` precache hash via `scripts/build-sw.js`
