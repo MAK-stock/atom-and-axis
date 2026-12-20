@@ -1014,26 +1014,13 @@
       }
     }
 
-   (async function initBazaar() {
-      try {
-        const res = await fetch("./levels.json", { cache: "no-cache" });
-        if (res.ok) {
-          const data = await res.json();
-          const loaded = Array.isArray(data) ? data : data.levels;
-          if (Array.isArray(loaded) && loaded.length > 0) {
-            LEVELS.length = 0;
-            LEVELS.push(...loaded);
-          }
-        }
-      } catch (e) {}
-          // levels.json is the source of truth; the array above is only a fallback
+    // levels.json is the source of truth; the array above is only an offline fallback
     fetch("./levels.json", { cache: "no-cache" })
       .then(r => r.json())
       .then(d => { if (Array.isArray(d.levels) && d.levels.length) LEVELS = d.levels; })
       .catch(() => {})
       .finally(() => loadLevel(0));
   </script>
-    })();
-  </script>
 </body>
 </html>
+   
