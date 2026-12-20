@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />  
   <title>Bazaar Change &amp; Budget Lab | Atom &amp; Axis</title>
   <style>
     :root {
@@ -475,7 +475,7 @@
   </div>
 
   <script>
-    const LEVELS = [
+    let LEVELS = [
       {
         mission: "Shop 1 (Stationery Store): You have ₹100. Buy the Notebook (₹46) plus 1 more item so your total bill is under ₹100!",
         wallet: 100,
@@ -979,8 +979,15 @@
         return;
       }
 
-      stars += 3;
-      localStorage.setItem("aa_bazaar_stars", stars);
+            if (!isEndless) {
+        const done = JSON.parse(localStorage.getItem("aa_bazaar_done") || "[]");
+        if (!done.includes(currentIdx)) {
+          done.push(currentIdx);
+          localStorage.setItem("aa_bazaar_done", JSON.stringify(done));
+        }
+        stars = Math.round(15 * done.length / LEVELS.length);
+        localStorage.setItem("aa_bazaar_stars", stars);
+      }
       document.getElementById("starsPill").textContent = `⭐ ${stars}`;
       playTone(660, "sine", 0.25);
       setTimeout(() => playTone(880, "sine", 0.35), 150);
@@ -1019,7 +1026,13 @@
           }
         }
       } catch (e) {}
-      loadLevel(0);
+          // levels.json is the source of truth; the array above is only a fallback
+    fetch("./levels.json", { cache: "no-cache" })
+      .then(r => r.json())
+      .then(d => { if (Array.isArray(d.levels) && d.levels.length) LEVELS = d.levels; })
+      .catch(() => {})
+      .finally(() => loadLevel(0));
+  </script>
     })();
   </script>
 </body>
