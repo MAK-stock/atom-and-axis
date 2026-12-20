@@ -36,14 +36,17 @@ function validateLevel(lvl, n) {
   const required = lvl.items.filter((i) => i.required);
   if (required.length < 1) e("needs at least one required item");
 
+  // The wallet notes must add up to the wallet amount
   const notesSum = lvl.notes.reduce((a, b) => a + b, 0);
   if (notesSum !== lvl.wallet) e(`notes add up to ₹${notesSum} but wallet is ₹${lvl.wallet}`);
 
+  // Mission text must state the facts the child needs
   if (!lvl.mission.includes(`₹${lvl.wallet}`)) e(`mission must mention the wallet amount ₹${lvl.wallet}`);
   required.forEach((r) => {
     if (!lvl.mission.includes(`₹${r.price}`)) e(`mission must mention the price ₹${r.price} of "${r.name}"`);
   });
 
+  // Solvability: count valid baskets (all required, enough items, within budget and savings)
   const optional = lvl.items.filter((i) => !i.required);
   const maxBill = lvl.wallet - lvl.minSavings;
   let valid = 0;

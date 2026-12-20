@@ -1,125 +1,149 @@
-// Generates new Bazaar Change & Budget Lab levels using Gemini API
-// Usage: GEMINI_API_KEY=... node scripts/generate-levels.js [count]
+// Drafts new Bazaar levels with the Gemini API, validates them in code,
+// and appends the valid ones to levels.json. Never publishes: a pull request does that.
+// Env: GEMINI_API_KEY (required), GEMINI_MODEL, COUNT, DIFFICULTY, THEME
 const fs = require("fs");
 const path = require("path");
+const { validateLevel } = require("./validate-levels");
 
-const API_KEY = process.env.GEMINI_API_KEY;
-if (!API_KEY) {
-  console.error("Missing GEMINI_API_KEY environment variable.");
-  process.exit(1);
-}
+const LEVELS_FILE = path.join(__dirname, "..", "games", "bazaar-change-lab", "levels.json");
+const DEFAULT_MODEL = "gemini-3.8-flash"; // override with the GEMINI_MODEL repo variable
+const MAX_ATTEMPTS = 4;
 
-const COUNT = Number(process.argv[2] || 2);
-const LEVELS_PATH = path.join(__dirname, "..", "games", "bazaar-change-lab", "levels.json");
-const ROOT_FALLBACK_PATH = path.join(__dirname, "..", "levels.json");
-
-let existingLevels = [];
-if (fs.existsSync(LEVELS_PATH)) {
-  const data = JSON.parse(fs.readFileSync(LEVELS_PATH, "utf8"));
-  existingLevels = Array.isArray(data) ? data : (data.levels || []);
-} else if (fs.existsSync(ROOT_FALLBACK_PATH)) {
-  const data = JSON.parse(fs.readFileSync(ROOT_FALLBACK_PATH, "utf8"));
-  existingLevels = Array.isArray(data) ? data : (data.levels || []);
-  console.log("Bootstrapped levels from root levels.json");
-}
-
-const nextShopNum = existingLevels.length + 1;
-
-const prompt = [
-  'You are designing Grades 3-5 Indian Maths levels for "Bazaar Change & Budget Lab".',
-  `Generate ${COUNT} brand-new shop levels starting at "Shop ${nextShopNum}".`,
-  "STRICT RULES:",
-  '1. "wallet" must be a positive integer (100, 150, 200, 250, or 500).',
-  '2. "notes" must be an array from [500, 200, 100, 50, 20, 10, 5, 2, 1] summing to "wallet" EXACTLY.',
-  '3. "items" must have 4 objects with id, emoji, name, positive integer price, and boolean required (EXACTLY ONE item has required: true).',
-  '4. "mission" MUST contain "₹" + wallet amount AND "₹" + required item price, plus required item name, minItems, and minSavings.',
-  '5. SOLVABILITY: At least one basket (including required item, length >= minItems) must cost <= (wallet - minSavings). Include 1 expensive decoy item.',
-  '6. "recap": 1-2 encouraging sentences explaining the addition/subtraction trick.',
-  "Avoid repeating existing themes:",
-  existingLevels.length ? existingLevels.map((l) => "- " + l.mission).join("\n") : "- None"
-].join("\n");
-
-const responseSchema = {
-  type: "OBJECT",
-  properties: {
-    newLevels: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          mission: { type: "STRING" },
-          wallet: { type: "INTEGER" },
-          minItems: { type: "INTEGER" },
-          minSavings: { type: "INTEGER" },
-          notes: { type: "ARRAY", items: { type: "INTEGER" } },
-          items: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                id: { type: "STRING" },
-                emoji: { type: "STRING" },
-                name: { type: "STRING" },
-                price: { type: "INTEGER" },
-                required: { type: "BOOLEAN" }
-              },
-              required: ["id", "emoji", "name", "price", "required"]
-            }
-          },
-          recap: { type: "STRING" }
-        },
-        required: ["mission", "wallet", "minItems", "minSavings", "notes", "items", "recap"]
-      }
-    }
-  },
-  required: ["newLevels"]
+const DIFFICULTY = {
+  easy: "wallet ₹100, 2 items needed, savings goal 1-10, notes [100] or [50,50]",
+  medium: "wallet ₹150 or ₹200, 2-3 items needed, savings goal 10-30, notes such as [100,50] or [200]",
+  hard: "wallet ₹500, at least 3 items needed, savings goal 50-100, notes such as [500]",
+  mixed: "a spread of easy, medium and hard levels",
 };
 
-async function run() {
-  const models = ["gemini-flash-latest", "gemini-pro-latest"];
-  let json = null;
-  let lastError = "";
+function buildPrompt({ count, startNumber, theme, difficulty, examples, existingMissions, errors }) {
+  return `You write levels for a children's maths game (Indian Grades 3-5, ages 8-11, rupees).
+Return ONLY JSON of the form {"levels":[...]} containing exactly ${count} NEW levels.
 
-  for (const model of models) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema,
-          temperature: 0.7
-        }
-      })
-    });
+Each level has exactly these fields:
+mission (string), wallet (integer), minItems (integer), minSavings (integer >= 1), notes (array of integers),
+items (array of 4 objects: id, emoji, name, price (integer), required (boolean)), recap (string).
 
-    if (res.ok) {
-      console.log(`Generated levels using ${model}`);
-      json = await res.json();
-      break;
-    }
-    lastError = `Gemini API error on ${model} (${res.status}): ${await res.text()}`;
-    console.warn(lastError);
-  }
+Hard rules (a program checks every one):
+- notes are Indian notes that add up EXACTLY to wallet; allowed values 500, 200, 100, 50, 20, 10, 5, 2, 1
+- 4 items with short unique ids; exactly one item has required: true
+- mission: 1-2 short sentences like "Shop ${startNumber} (Place Name): You have ₹X. Buy the NAME (₹P) plus 1 more item while saving at least ₹S!" It MUST state the wallet with the ₹ sign and the required item's price with the ₹ sign. Number the shops ${startNumber}, ${startNumber + 1}, ...
+- at least one valid basket must exist: the required item plus others, at least minItems items, total bill <= wallet - minSavings. Include 1-2 tempting items that would break the budget.
+- prices are whole rupees, realistic for India, not all multiples of 10
+- recap: one friendly sentence teaching the maths strategy (adding, subtracting, count-up to the next ten)
+- safe, age-appropriate, no brand names
 
-  if (!json) throw new Error(lastError);
+Difficulty: ${DIFFICULTY[difficulty] || DIFFICULTY.mixed}
+${theme ? `Setting/theme: ${theme}` : "Use varied everyday Indian settings (market, canteen, sports shop, book fair, mela, bakery)."}
+Do not reuse these missions: ${JSON.stringify(existingMissions)}
 
-  const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  const parsed = JSON.parse(rawText);
-
-  if (!Array.isArray(parsed.newLevels) || parsed.newLevels.length === 0) {
-    throw new Error("Gemini returned no levels.");
-  }
-
-  fs.mkdirSync(path.dirname(LEVELS_PATH), { recursive: true });
-  const updated = { levels: [...existingLevels, ...parsed.newLevels] };
-  fs.writeFileSync(LEVELS_PATH, JSON.stringify(updated, null, 2) + "\n");
-  console.log(`Saved ${updated.levels.length} total level(s) to ${LEVELS_PATH}`);
+Style examples (do not copy):
+${JSON.stringify(examples)}
+${errors.length ? `\nYour previous attempt had these problems. Fix them:\n- ${errors.join("\n- ")}` : ""}`;
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+async function callGemini({ apiKey, model, prompt }) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0.9 },
+    }),
+  });
+  if (!res.ok) {
+    const body = (await res.text()).slice(0, 400);
+    const hint =
+      res.status === 404 ? " (model not found or not available to this project: set the GEMINI_MODEL repo variable to a current model name from AI Studio)"
+      : res.status === 429 ? " (quota or rate limit hit: wait and retry, or check your quota in AI Studio)"
+      : res.status === 400 || res.status === 403 ? " (check the API key secret)" : "";
+    throw new Error(`Gemini API error ${res.status}${hint}: ${body}`);
+  }
+  const data = await res.json();
+  const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  if (!text) throw new Error("Gemini returned no text: " + JSON.stringify(data).slice(0, 300));
+  return text;
+}
+
+function parseLevels(text) {
+  const clean = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  const data = JSON.parse(clean);
+  const levels = Array.isArray(data) ? data : data.levels;
+  if (!Array.isArray(levels)) throw new Error('Response JSON has no "levels" array');
+  return levels;
+}
+
+async function main(opts = {}) {
+  const {
+    levelsFile = LEVELS_FILE,
+    apiKey = process.env.GEMINI_API_KEY,
+    model = process.env.GEMINI_MODEL || DEFAULT_MODEL,
+    count = Math.min(10, Math.max(1, parseInt(process.env.COUNT || "3", 10) || 3)),
+    difficulty = (process.env.DIFFICULTY || "mixed").toLowerCase(),
+    theme = (process.env.THEME || "").trim(),
+    summaryFile = path.join(process.cwd(), "generated-summary.md"),
+  } = opts;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not set (add it as a GitHub repository secret)");
+
+  const data = JSON.parse(fs.readFileSync(levelsFile, "utf8"));
+  const existing = data.levels;
+  const existingMissions = existing.map((l) => l.mission);
+  const examples = existing.slice(0, 2);
+  const accepted = [];
+  let errors = [];
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS && accepted.length < count; attempt++) {
+    const need = count - accepted.length;
+    const startNumber = existing.length + accepted.length + 1;
+    console.log(`Attempt ${attempt}: asking ${model} for ${need} level(s)`);
+    const prompt = buildPrompt({ count: need, startNumber, theme, difficulty, examples, existingMissions, errors });
+    errors = [];
+    let levels;
+    try {
+      levels = parseLevels(await callGemini({ apiKey, model, prompt }));
+    } catch (e) {
+      if (/Gemini API error/.test(e.message)) throw e; // config problem: retrying will not help
+      errors.push("Output was not valid JSON in the required shape: " + e.message);
+      continue;
+    }
+    levels.forEach((lvl, i) => {
+      const n = startNumber + i;
+      const errs = validateLevel(lvl, n);
+      const all = existingMissions.concat(accepted.map((a) => a.mission));
+      if (all.includes(lvl.mission)) errs.push(`Level ${n}: mission duplicates an existing one`);
+      if (errs.length) errors.push(...errs);
+      else if (accepted.length < count) accepted.push(lvl);
+    });
+    console.log(`  accepted so far: ${accepted.length}/${count}; problems: ${errors.length}`);
+  }
+
+  if (!accepted.length) throw new Error("No valid levels after all attempts. Last problems:\n- " + errors.join("\n- "));
+
+  data.levels = existing.concat(accepted);
+  fs.writeFileSync(levelsFile, JSON.stringify(data, null, 2) + "\n");
+
+  const lines = [
+    `Drafted by ${model}. Every level passed the automatic maths checks (answers recomputed in code).`,
+    accepted.length < count ? `\n**Note:** only ${accepted.length} of ${count} requested levels passed.` : "",
+    "\n## Please review before merging",
+    "- Is the language clear and age-appropriate for Grades 3-5?",
+    "- Are the prices realistic and the shop settings sensible?",
+    "- Play each new shop on the preview link if one is shown.",
+    "\n## New levels",
+    ...accepted.map((l, i) => `${existing.length + i + 1}. ${l.mission}`),
+    "\nNote: the portal's 15 stars are shared across all story shops, so each shop is now worth proportionally less.",
+  ];
+  fs.writeFileSync(summaryFile, lines.join("\n") + "\n");
+  console.log(`Added ${accepted.length} level(s) to ${levelsFile}`);
+  return accepted;
+}
+
+module.exports = { main, buildPrompt, parseLevels };
+
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });
+}
