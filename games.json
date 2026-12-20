@@ -8,7 +8,9 @@
     "topic": "Class 3–5 Maths: Money (₹), Addition & Change",
     "desc": "Shop within your Rupee budget, hand over notes to the shopkeeper, and calculate exact return change!",
     "url": "./games/bazaar-change-lab/index.html",
-    "keys": ["aa_bazaar_stars"]
+    "keys": [
+      "aa_bazaar_stars"
+    ]
   },
   {
     "id": "potion",
@@ -19,7 +21,10 @@
     "topic": "Class 3–5 Maths: Fractions & Equivalence",
     "desc": "Mix glowing crystal flasks with exact unit and equivalent fractions to brew magical alchemist potions.",
     "url": "./games/potion-fraction-foundry/index.html",
-    "keys": ["aa_potion_stars", "potion_stars"]
+    "keys": [
+      "aa_potion_stars",
+      "potion_stars"
+    ]
   },
   {
     "id": "island",
@@ -30,7 +35,10 @@
     "topic": "Class 4–5 Maths: Area, Perimeter & Arrays",
     "desc": "Design floating sky-habitats with exact square-unit areas and fence perimeters for rare cloud creatures.",
     "url": "./games/sky-island-sanctuary/index.html",
-    "keys": ["aa_island_stars", "island_stars"]
+    "keys": [
+      "aa_island_stars",
+      "island_stars"
+    ]
   },
   {
     "id": "clockwork",
@@ -41,7 +49,10 @@
     "topic": "Class 3–5 Maths: Multiplication & Symmetry",
     "desc": "Align rotating gear ratios and mirror-symmetric tiles to power up the ancient observatory clock.",
     "url": "./games/clockwork-kaleidoscope/index.html",
-    "keys": ["aa_clockwork_stars", "clockwork_stars"]
+    "keys": [
+      "aa_clockwork_stars",
+      "clockwork_stars"
+    ]
   },
   {
     "id": "glider",
@@ -52,7 +63,11 @@
     "topic": "Class 4–5 Science: Gravity, Wind & Forces",
     "desc": "Adjust launch angle, wing lift, and cargo mass to glide supplies across shifting canyon crosswinds.",
     "url": "./games/cargo-glider-canyon/index.html",
-    "keys": ["aa_glider_stars", "glider_stars", "canyon_stars"]
+    "keys": [
+      "aa_glider_stars",
+      "glider_stars",
+      "canyon_stars"
+    ]
   },
   {
     "id": "robosub",
@@ -63,6 +78,23 @@
     "topic": "Class 5 Science: Circuits, Buoyancy & States of Matter",
     "desc": "Wire closed electrical circuits and tune ballast buoyancy to rescue deep-ocean explorer pods.",
     "url": "./games/robo-sub-rescue/index.html",
-    "keys": ["aa_robosub_stars", "robosub_stars", "sub_stars"]
+    "keys": [
+      "aa_robosub_stars",
+      "robosub_stars",
+      "sub_stars"
+    ]
+  },
+  {
+    "id": "garden",
+    "title": "Plant Growth Garden",
+    "subject": "science",
+    "icon": "🌱",
+    "difficulty": "●●○ Explorer",
+    "topic": "Class 3–5 Science: Plants, Sunlight, Water & Soil",
+    "desc": "Slide the sunlight, water and soil controls to find the perfect home for six plants, from desert cactus to paddy rice.",
+    "url": "./games/plant-growth-garden/index.html",
+    "keys": [
+      "aa_garden_stars"
+    ]
   }
 ]
