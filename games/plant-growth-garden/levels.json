@@ -1,0 +1,46 @@
+{
+  "levels": [
+    {
+      "plant": "Sunflower", "emoji": "🌻", "maxHeight": 40,
+      "mission": "Garden 1: Grow a Sunflower! Sunflowers love bright sunshine. Give it 6 to 10 hours of sun and 2 to 3 cups of water in loamy garden soil.",
+      "sun": [6, 10], "water": [2, 3], "soil": [1],
+      "hint": "Set the sun slider between 6 and 10, the water slider to 2 or 3, and choose loamy garden soil.",
+      "fact": "Young sunflowers turn their faces to follow the sun across the sky."
+    },
+    {
+      "plant": "Tulsi", "emoji": "🌿", "maxHeight": 25,
+      "mission": "Garden 2: Tulsi (holy basil) likes 4 to 6 hours of sun and 2 to 3 cups of water. Which soil makes it grow best? Try each one!",
+      "sun": [4, 6], "water": [2, 3], "soil": [1],
+      "hint": "Sandy soil lets water drain away and clay holds too much. Try the one in the middle.",
+      "fact": "Tulsi is grown in many Indian homes and loves warm, sunny weather."
+    },
+    {
+      "plant": "Cactus", "emoji": "🌵", "maxHeight": 20,
+      "mission": "Garden 3: A Cactus lives in the hot desert. Think about how much sun, water and what kind of soil a desert has, then set the sliders.",
+      "sun": [8, 12], "water": [1, 1], "soil": [0],
+      "hint": "Deserts are very sunny, almost never rainy, and full of sand.",
+      "fact": "A cactus stores water inside its thick stem, so it survives long dry spells."
+    },
+    {
+      "plant": "Fern", "emoji": "🌱", "maxHeight": 30,
+      "mission": "Garden 4: A Fern grows on the shady, damp floor of the forest. How much sun and water does it like? Experiment and watch the feedback!",
+      "sun": [2, 4], "water": [4, 5], "soil": [1, 2],
+      "hint": "Forest floors are shady and damp. Think low sun and plenty of water.",
+      "fact": "Ferns make tiny spores instead of seeds and love cool, shady places."
+    },
+    {
+      "plant": "Rice", "emoji": "🌾", "maxHeight": 45,
+      "mission": "Garden 5: Rice grows in flooded paddy fields in India. Give it lots of water and good sunshine. Which soil holds water best around its roots?",
+      "sun": [6, 8], "water": [5, 6], "soil": [2],
+      "hint": "Clay soil is sticky and holds water, so the paddy stays wet.",
+      "fact": "Rice paddies are often built on clay soil because clay holds water around the roots."
+    },
+    {
+      "plant": "Tomato", "emoji": "🍅", "maxHeight": 35,
+      "mission": "Garden 6: Grow a Tomato plant! It needs lots of sunshine and steady water, but not too much. Tune all three sliders to find the sweet spot.",
+      "sun": [6, 8], "water": [3, 4], "soil": [1],
+      "hint": "Tomatoes like about 6 to 8 hours of sun, a medium amount of water, and loamy garden soil.",
+      "fact": "Tomato plants need 6 to 8 hours of sunlight a day to make plenty of fruit."
+    }
+  ]
+}
