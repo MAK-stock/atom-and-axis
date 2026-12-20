@@ -58,12 +58,42 @@ async function callGemini({ apiKey, model, prompt }) {
       res.status === 404 ? " (model not found or not available to this project: set the GEMINI_MODEL repo variable to a current model name from AI Studio)"
       : res.status === 429 ? " (quota or rate limit hit: wait and retry, or check your quota in AI Studio)"
       : res.status === 400 || res.status === 403 ? " (check the API key secret)" : "";
-    throw new Error(`Gemini API error ${res.status}${hint}: ${body}`);
+    const err = new Error(`Gemini API error ${res.status}${hint}: ${body}`);
+    err.status = res.status;
+    throw err;
   }
   const data = await res.json();
   const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
   if (!text) throw new Error("Gemini returned no text: " + JSON.stringify(data).slice(0, 300));
   return text;
+}
+
+const TRANSIENT = [429, 500, 502, 503, 504];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Retry busy/overloaded responses with growing waits
+async function callWithRetry(args, delays) {
+  for (let i = 0; ; i++) {
+    try {
+      return await callGemini(args);
+    } catch (e) {
+      if (!TRANSIENT.includes(e.status) || i >= delays.length) throw e;
+      console.log(`  Gemini says ${e.status} (busy). Retrying in ${delays[i] / 1000}s (${i + 1}/${delays.length})`);
+      await sleep(delays[i]);
+    }
+  }
+}
+
+// Try the main model, then the backup model if the main one stays busy
+async function generateText({ apiKey, models, prompt, delays }) {
+  for (let m = 0; m < models.length; m++) {
+    try {
+      return await callWithRetry({ apiKey, model: models[m], prompt }, delays);
+    } catch (e) {
+      if (m === models.length - 1 || !TRANSIENT.includes(e.status)) throw e;
+      console.log(`  ${models[m]} stayed busy. Trying backup model ${models[m + 1]}`);
+    }
+  }
 }
 
 function parseLevels(text) {
@@ -82,8 +112,11 @@ async function main(opts = {}) {
     count = Math.min(10, Math.max(1, parseInt(process.env.COUNT || "3", 10) || 3)),
     difficulty = (process.env.DIFFICULTY || "mixed").toLowerCase(),
     theme = (process.env.THEME || "").trim(),
+    fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite",
+    retryDelays = [5000, 15000, 30000, 60000],
     summaryFile = path.join(process.cwd(), "generated-summary.md"),
   } = opts;
+  const models = [...new Set([model, fallbackModel].filter(Boolean))];
   if (!apiKey) throw new Error("GEMINI_API_KEY is not set (add it as a GitHub repository secret)");
 
   const data = JSON.parse(fs.readFileSync(levelsFile, "utf8"));
@@ -96,12 +129,12 @@ async function main(opts = {}) {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS && accepted.length < count; attempt++) {
     const need = count - accepted.length;
     const startNumber = existing.length + accepted.length + 1;
-    console.log(`Attempt ${attempt}: asking ${model} for ${need} level(s)`);
+    console.log(`Attempt ${attempt}: asking ${models[0]} for ${need} level(s)`);
     const prompt = buildPrompt({ count: need, startNumber, theme, difficulty, examples, existingMissions, errors });
     errors = [];
     let levels;
     try {
-      levels = parseLevels(await callGemini({ apiKey, model, prompt }));
+      levels = parseLevels(await generateText({ apiKey, models, prompt, delays: retryDelays }));
     } catch (e) {
       if (/Gemini API error/.test(e.message)) throw e; // config problem: retrying will not help
       errors.push("Output was not valid JSON in the required shape: " + e.message);
