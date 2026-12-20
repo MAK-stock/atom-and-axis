@@ -178,7 +178,7 @@
       { name: "Loamy garden soil", color: "#6b4423" },
       { name: "Clay soil", color: "#9a5b3c" }
     ];
-    const TOL = { sun: 4, water: 2 };   // how quickly health falls outside the ideal range
+    const TOL = { sun: 4, water: 2 };
     const SOIL_MISMATCH_HEALTH = 0.4;
 
     let LEVELS = [];
@@ -215,7 +215,6 @@
       } catch (e) {}
     }
 
-    // ---- Simulation (pure rules) ----
     function rangeHealth(value, range, tol) {
       if (value < range[0]) return Math.max(0, 1 - (range[0] - value) / tol);
       if (value > range[1]) return Math.max(0, 1 - (value - range[1]) / tol);
@@ -226,7 +225,6 @@
       const sun = rangeHealth(st.sun, lvl.sun, TOL.sun);
       const water = rangeHealth(st.water, lvl.water, TOL.water);
       const soil = lvl.soil.includes(st.soil) ? 1 : SOIL_MISMATCH_HEALTH;
-      // A plant is held back by whichever need is met worst
       return { sun, water, soil, total: Math.min(sun, water, soil) };
     }
 
@@ -238,7 +236,6 @@
       return `☀️ Sunlight: ${sunTxt}<br/>💧 Water: ${waterTxt}<br/>🟤 Soil: ${soilTxt}<br/><strong>Biggest problem: ${worst}.</strong> Change it and try again!`;
     }
 
-    // ---- Drawing ----
     function paintConditions() {
       $("sunVal").textContent = `${st.sun} hour${st.sun === 1 ? "" : "s"} a day`;
       $("waterVal").textContent = `${st.water} cup${st.water === 1 ? "" : "s"} a day`;
@@ -262,7 +259,6 @@
       ["sunSlider", "waterSlider", "soilSlider", "growBtn"].forEach((id) => { $(id).disabled = flag; });
     }
 
-    // ---- Game flow ----
     function loadLevel(idx) {
       currentIdx = idx;
       lvl = LEVELS[idx];
@@ -343,11 +339,11 @@
       $("soilSlider").addEventListener("input", (e) => { st.soil = Number(e.target.value); paintConditions(); });
     }
 
-    // levels.json is the single source of truth for every garden level
     (async function init() {
       bindSliders();
       try {
         const res = await fetch("./levels.json", { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const loaded = Array.isArray(data) ? data : data.levels;
         if (!Array.isArray(loaded) || !loaded.length) throw new Error("no levels");
