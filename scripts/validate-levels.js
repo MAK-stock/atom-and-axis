@@ -61,15 +61,19 @@ function validateLevel(lvl, n) {
   return errs;
 }
 
-const data = JSON.parse(fs.readFileSync(file, "utf8"));
-const levels = Array.isArray(data) ? data : data.levels;
-if (!Array.isArray(levels) || !levels.length) {
-  console.error("No levels found");
-  process.exit(1);
+module.exports = { validateLevel };
+
+if (require.main === module) {
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  const levels = Array.isArray(data) ? data : data.levels;
+  if (!Array.isArray(levels) || !levels.length) {
+    console.error("No levels found");
+    process.exit(1);
+  }
+  const all = levels.flatMap((l, i) => validateLevel(l, i + 1));
+  if (all.length) {
+    console.error(all.join("\n"));
+    process.exit(1);
+  }
+  console.log(`OK: ${levels.length} levels valid (${file})`);
 }
-const all = levels.flatMap((l, i) => validateLevel(l, i + 1));
-if (all.length) {
-  console.error(all.join("\n"));
-  process.exit(1);
-}
-console.log(`OK: ${levels.length} levels valid (${file})`);
