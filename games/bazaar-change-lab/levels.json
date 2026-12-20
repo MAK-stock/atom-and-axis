@@ -286,6 +286,138 @@
         }
       ],
       "recap": "Add friendly round numbers first: ₹32 + ₹38 = ₹70, then add ₹55 to get ₹125 total. That leaves ₹25 in savings, beating your ₹20 goal!"
+    },
+    {
+      "mission": "Shop 8 (Winter Treats Stall): You have ₹100. Buy the Hot Badam Milk (₹42) plus 1 more item while saving at least ₹15!",
+      "wallet": 100,
+      "minItems": 2,
+      "minSavings": 15,
+      "notes": [
+        50,
+        20,
+        20,
+        10
+      ],
+      "items": [
+        {
+          "id": "hbm",
+          "emoji": "🥛",
+          "name": "Hot Badam Milk",
+          "price": 42,
+          "required": true
+        },
+        {
+          "id": "pnt",
+          "emoji": "🥜",
+          "name": "Roasted Peanuts",
+          "price": 23,
+          "required": false
+        },
+        {
+          "id": "gaj",
+          "emoji": "🍯",
+          "name": "Warm Sesame Gajak",
+          "price": 36,
+          "required": false
+        },
+        {
+          "id": "hlw",
+          "emoji": "🥣",
+          "name": "Dry Fruit Halwa",
+          "price": 55,
+          "required": false
+        }
+      ],
+      "recap": "Quick addition tip: Add the tens first (40 + 20 = 60), then add the ones (2 + 3 = 5) to easily reach 65!"
+    },
+    {
+      "mission": "Shop 9 (Woollen Mela): You have ₹200. Buy the Woollen Beanie (₹85) plus 1 more item while saving at least ₹30!",
+      "wallet": 200,
+      "minItems": 2,
+      "minSavings": 30,
+      "notes": [
+        100,
+        50,
+        20,
+        20,
+        10
+      ],
+      "items": [
+        {
+          "id": "wbn",
+          "emoji": "🧶",
+          "name": "Woollen Beanie",
+          "price": 85,
+          "required": true
+        },
+        {
+          "id": "flg",
+          "emoji": "🧤",
+          "name": "Fleece Gloves",
+          "price": 62,
+          "required": false
+        },
+        {
+          "id": "sck",
+          "emoji": "🧦",
+          "name": "Thermal Socks",
+          "price": 48,
+          "required": false
+        },
+        {
+          "id": "muf",
+          "emoji": "🧣",
+          "name": "Knitted Muffler",
+          "price": 98,
+          "required": false
+        }
+      ],
+      "recap": "To find your savings, count up from your total bill to the next ten, then count forward to ₹200!"
+    },
+    {
+      "mission": "Shop 10 (Winter Carnival Souvenirs): You have ₹500. Buy the Snow Globe (₹175) plus 2 more items while saving at least ₹65!",
+      "wallet": 500,
+      "minItems": 3,
+      "minSavings": 65,
+      "notes": [
+        200,
+        200,
+        50,
+        20,
+        20,
+        10
+      ],
+      "items": [
+        {
+          "id": "sgb",
+          "emoji": "🔮",
+          "name": "Snow Globe",
+          "price": 175,
+          "required": true
+        },
+        {
+          "id": "pen",
+          "emoji": "🐧",
+          "name": "Plush Penguin",
+          "price": 135,
+          "required": false
+        },
+        {
+          "id": "puz",
+          "emoji": "🧩",
+          "name": "Winter Puzzle",
+          "price": 118,
+          "required": false
+        },
+        {
+          "id": "skt",
+          "emoji": "⛸️",
+          "name": "Mechanical Ice Skater",
+          "price": 185,
+          "required": false
+        }
+      ],
+      "recap": "For multiple items, estimate the round numbers first to check if your basket will stay comfortably below the ₹435 spending limit."
     }
   ]
 }
