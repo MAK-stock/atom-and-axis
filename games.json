@@ -83,18 +83,5 @@
       "robosub_stars",
       "sub_stars"
     ]
-  },
-  {
-    "id": "garden",
-    "title": "Plant Growth Garden",
-    "subject": "science",
-    "icon": "🌱",
-    "difficulty": "●●○ Explorer",
-    "topic": "Class 3–5 Science: Plants, Sunlight, Water & Soil",
-    "desc": "Slide the sunlight, water and soil controls to find the perfect home for six plants, from desert cactus to paddy rice.",
-    "url": "./games/plant-growth-garden/index.html",
-    "keys": [
-      "aa_garden_stars"
-    ]
   }
 ]
