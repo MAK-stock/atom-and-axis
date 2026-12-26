@@ -1,0 +1,56 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "type": "discount",
+      "title": "Level 1: Festival Discount Tag",
+      "mission": "A school backpack has an MRP of ₹800 with a 15% discount. Calculate the Discount Amount (₹) and the Selling Price (₹).",
+      "mrp": 800,
+      "discountPct": 15,
+      "hint": "Discount = (MRP × Discount %) ÷ 100. Selling Price = MRP − Discount.",
+      "fact": "Discounts are always calculated on the Marked Price (MRP) before any tax is added."
+    },
+    {
+      "id": 2,
+      "type": "gst",
+      "title": "Level 2: Adding GST at Checkout",
+      "mission": "A scientific calculator is priced at ₹500 (Selling Price). GST is 12%. Calculate the GST Amount (₹) and the Final Bill (₹).",
+      "sellingPrice": 500,
+      "gstPct": 12,
+      "hint": "GST = (Selling Price × GST %) ÷ 100. Final Bill = Selling Price + GST.",
+      "fact": "GST (Goods and Services Tax) is a percentage tax added on top of the selling price of most goods."
+    },
+    {
+      "id": 3,
+      "type": "discount-gst",
+      "title": "Level 3: Discount First, Then GST",
+      "mission": "A cricket kit has MRP ₹1,000. You get a 20% discount, then 18% GST is added on the discounted price. Find the GST Amount (₹) and Final Bill (₹).",
+      "mrp": 1000,
+      "discountPct": 20,
+      "gstPct": 18,
+      "hint": "Step 1: Discount = 20% of ₹1,000 = ₹200 → Discounted Price = ₹800. Step 2: Calculate 18% GST on ₹800, not ₹1,000!",
+      "fact": "GST is charged on the actual transaction value after subtracting the discount."
+    },
+    {
+      "id": 4,
+      "type": "profit-loss",
+      "title": "Level 4: Profit & Loss Check",
+      "mission": "A shopkeeper buys a board game for ₹400 (Cost Price) and sells it for ₹500 (Selling Price). Calculate the Profit (₹) and Profit Percentage (%).",
+      "costPrice": 400,
+      "sellingPrice": 500,
+      "hint": "Profit = SP − CP. Profit % = (Profit ÷ Cost Price) × 100.",
+      "fact": "Profit % and Loss % are always calculated on the Cost Price (CP), not the Selling Price."
+    },
+    {
+      "id": 5,
+      "type": "discount-gst",
+      "title": "Level 5: Electronics Store Invoice",
+      "mission": "A desk lamp has MRP ₹2,000 with a 10% discount and 5% GST on the discounted price. Calculate the GST Amount (₹) and Final Bill (₹).",
+      "mrp": 2000,
+      "discountPct": 10,
+      "gstPct": 5,
+      "hint": "Step 1: 10% of ₹2,000 = ₹200 → Discounted Price = ₹1,800. Step 2: 5% GST on ₹1,800.",
+      "fact": "Checking both discounts and GST on an invoice helps you verify that the final bill is completely accurate."
+    }
+  ]
+}
