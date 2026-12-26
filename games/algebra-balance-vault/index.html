@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algebra Balance Vault | Atom &amp; Axis</title>
+  <style>
+    :root {
+      --panel: #1e293b; --inner: #0f172a; --gold: #fbbf24; --green: #34d399;
+      --cyan: #38bdf8; --purple: #a78bfa; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #3b0764 0%, #090d16 75%);
+      color: var(--text); min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 14px;
+    }
+    .shell {
+      width: 100%; max-width: 820px; background: var(--panel); border: 2px solid #334155;
+      border-radius: 24px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      border-bottom: 2px solid #334155; padding-bottom: 14px; margin-bottom: 14px;
+    }
+    .brand { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.4px; color: var(--gold); font-weight: 800; }
+    h1 { margin: 2px 0 0; font-size: 1.4rem; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: var(--inner); border: 1px solid #334155; padding: 7px 13px; border-radius: 999px;
+      font-weight: 800; font-size: 0.88rem; color: var(--text); text-decoration: none;
+    }
+    .pill-portal { border-color: var(--cyan); color: var(--cyan); }
+    .level-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .lvl-dot {
+      width: 30px; height: 30px; border-radius: 999px; border: 1px solid #334155; background: var(--inner);
+      color: var(--muted); font-weight: 900; font-size: 0.8rem; cursor: pointer;
+    }
+    .lvl-dot.active { border-color: var(--cyan); color: var(--cyan); }
+    .lvl-dot.done { background: rgba(52, 211, 153, 0.2); border-color: var(--green); color: var(--green); }
+    .mission {
+      background: var(--inner); border-left: 5px solid var(--purple); padding: 14px 16px;
+      border-radius: 12px; margin-bottom: 16px; line-height: 1.5;
+    }
+    .mission-title { color: var(--gold); font-weight: 900; margin-bottom: 4px; }
+    .scale-stage {
+      background: var(--inner); border: 2px solid #334155; border-radius: 18px;
+      padding: 24px 14px 18px; margin-bottom: 16px; text-align: center;
+    }
+    .beam {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+      border-bottom: 6px solid var(--gold); padding-bottom: 14px; max-width: 620px; margin: 0 auto;
+    }
+    .pan {
+      background: #1e293b; border: 2px solid var(--cyan); border-radius: 14px;
+      padding: 16px 10px; font-size: 1.8rem; font-weight: 900; color: var(--text);
+    }
+    .pan.right { border-color: var(--green); color: var(--green); }
+    .eq-sign { font-size: 2rem; font-weight: 900; color: var(--gold); }
+    .fulcrum {
+      width: 0; height: 0; border-left: 22px solid transparent; border-right: 22px solid transparent;
+      border-bottom: 26px solid var(--gold); margin: 0 auto;
+    }
+    .op-label { font-size: 0.85rem; color: var(--muted); font-weight: 800; margin: 8px 0; text-transform: uppercase; }
+    .ops-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .op-btn {
+      background: var(--inner); border: 2px solid var(--purple); color: var(--text);
+      padding: 12px 10px; border-radius: 12px; font-weight: 900; font-size: 1rem; cursor: pointer;
+    }
+    .op-btn:hover { background: rgba(167, 139, 250, 0.2); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 12px 16px; border: none; border-radius: 12px; font-weight: 800; font-size: 0.96rem; cursor: pointer; }
+    .btn-hint { background: rgba(251, 191, 36, 0.18); color: var(--gold); border: 1px solid var(--gold); }
+    .btn-reset { background: #334155; color: var(--text); }
+    .hint-box {
+      display: none; margin-top: 12px; background: rgba(251, 191, 36, 0.12); border: 1px solid var(--gold);
+      color: #fde68a; padding: 11px 14px; border-radius: 12px; font-size: 0.92rem;
+    }
+    .hint-box.visible { display: block; }
+    .feedback {
+      margin-top: 12px; min-height: 44px; padding: 12px 14px; border-radius: 12px;
+      background: var(--inner); border: 1px solid #334155; font-weight: 700;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 40;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 2px solid var(--green); border-radius: 22px;
+      max-width: 480px; width: 100%; padding: 24px; text-align: center;
+    }
+    .modal h2 { color: var(--green); margin-top: 0; }
+    .fact {
+      background: var(--inner); border: 1px solid #334155; border-radius: 14px;
+      padding: 14px; margin: 14px 0; line-height: 1.5; color: #e2e8f0;
+    }
+    .btn-next { background: var(--green); color: #064e3b; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 6–8 Maths</div>
+        <h1>⚖️ Algebra Balance Vault</h1>
+      </div>
+      <div class="stats">
+        <a class="pill pill-portal" href="../../index.html">🏠 Portal</a>
+        <div class="pill" id="levelPill">Vault 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0 / 15</div>
+      </div>
+    </header>
+
+    <div class="level-nav" id="levelNav"></div>
+
+    <div class="mission">
+      <div class="mission-title" id="missionTitle">Loading...</div>
+      <div id="missionText">Fetching equations from levels.json...</div>
+    </div>
+
+    <div class="scale-stage">
+      <div class="beam">
+        <div class="pan" id="leftPan">x</div>
+        <div class="eq-sign">=</div>
+        <div class="pan right" id="rightPan">0</div>
+      </div>
+      <div class="fulcrum"></div>
+    </div>
+
+    <div class="op-label">Apply the SAME operation to BOTH sides:</div>
+    <div class="ops-row" id="opsRow"></div>
+
+    <div class="actions">
+      <button class="btn btn-reset" onclick="renderLevel(idx)">🔄 Reset Equation</button>
+      <button class="btn btn-hint" onclick="toggleHint()">💡 Hint</button>
+    </div>
+
+    <div class="hint-box" id="hintBox"></div>
+    <div class="feedback" id="feedback">Choose a balanced operation to isolate x!</div>
+  </div>
+
+  <div class="modal-bg" id="winModal">
+    <div class="modal">
+      <h2>🔓 Vault Unlocked!</h2>
+      <div id="winSummary" style="font-weight:800; font-size:1.15rem;"></div>
+      <div class="fact" id="winFact"></div>
+      <button class="btn btn-next" id="nextBtn" onclick="nextLevel()">Next Vault ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let LEVELS = [];
+    let idx = 0;
+    let lvl = null;
+    let curA = 1, curB = 0, curC = 0;
+    let stars = Number(localStorage.getItem("aa_algebra_stars") || 0);
+
+    function getDone() {
+      try { return JSON.parse(localStorage.getItem("aa_algebra_done") || "[]"); }
+      catch (e) { return []; }
+    }
+
+    function fmtLeft(a, b) {
+      const xPart = a === 1 ? "x" : `${a}x`;
+      if (b === 0) return xPart;
+      return b > 0 ? `${xPart} + ${b}` : `${xPart} − ${Math.abs(b)}`;
+    }
+
+    function renderNav() {
+      const done = getDone();
+      $("levelNav").innerHTML = LEVELS.map((_, i) => {
+        const cls = ["lvl-dot", i === idx ? "active" : "", done.includes(i) ? "done" : ""].filter(Boolean).join(" ");
+        return `<button class="${cls}" onclick="renderLevel(${i})">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function renderScale() {
+      $("leftPan").textContent = fmtLeft(curA, curB);
+      $("rightPan").textContent = curC;
+    }
+
+    function renderLevel(i) {
+      idx = i;
+      lvl = LEVELS[i];
+      curA = lvl.a;
+      curB = lvl.b;
+      curC = lvl.c;
+      $("levelPill").textContent = `Vault ${i + 1} / ${LEVELS.length}`;
+      $("starsPill").textContent = `⭐ ${stars} / 15`;
+      $("missionTitle").textContent = lvl.title;
+      $("missionText").textContent = lvl.mission;
+      $("hintBox").classList.remove("visible");
+      $("hintBox").textContent = `💡 ${lvl.hint}`;
+      $("feedback").textContent = "Keep both sides balanced until only x remains on the left pan!";
+      renderNav();
+      renderScale();
+
+      const ops = [];
+      const absB = Math.abs(lvl.b);
+      if (absB > 0) {
+        ops.push({ label: `− ${absB} both sides`, fn: () => applyAdd(-absB) });
+        ops.push({ label: `+ ${absB} both sides`, fn: () => applyAdd(absB) });
+      }
+      if (lvl.a > 1) {
+        ops.push({ label: `÷ ${lvl.a} both sides`, fn: () => applyDiv(lvl.a) });
+      }
+      ops.push({ label: `÷ 2 both sides`, fn: () => applyDiv(2) });
+
+      $("opsRow").innerHTML = "";
+      const seen = new Set();
+      ops.forEach((op) => {
+        if (seen.has(op.label)) return;
+        seen.add(op.label);
+        const btn = document.createElement("button");
+        btn.className = "op-btn";
+        btn.textContent = op.label;
+        btn.onclick = op.fn;
+        $("opsRow").appendChild(btn);
+      });
+    }
+
+    function applyAdd(delta) {
+      curB += delta;
+      curC += delta;
+      renderScale();
+      $("feedback").textContent = `Balanced! Applied ${delta >= 0 ? "+" + delta : delta} to both sides.`;
+      checkWin();
+    }
+
+    function applyDiv(d) {
+      if (curB !== 0) {
+        $("feedback").textContent = "Undo the + or − number first before dividing!";
+        return;
+      }
+      if (curA % d !== 0 || curC % d !== 0) {
+        $("feedback").textContent = `Dividing by ${d} leaves a fraction. Try a different divisor!`;
+        return;
+      }
+      curA = curA / d;
+      curC = curC / d;
+      renderScale();
+      $("feedback").textContent = `Balanced! Divided both sides by ${d}.`;
+      checkWin();
+    }
+
+    function checkWin() {
+      if (curA === 1 && curB === 0) {
+        const done = getDone();
+        if (!done.includes(idx)) {
+          done.push(idx);
+          localStorage.setItem("aa_algebra_done", JSON.stringify(done));
+        }
+        stars = Math.round((15 * done.length) / LEVELS.length);
+        localStorage.setItem("aa_algebra_stars", stars);
+        $("starsPill").textContent = `⭐ ${stars} / 15`;
+        renderNav();
+        $("winSummary").textContent = `Solved! x = ${curC} (Check: ${lvl.a}×${curC} ${lvl.b >= 0 ? "+ " + lvl.b : "− " + Math.abs(lvl.b)} = ${lvl.c})`;
+        $("winFact").textContent = `💡 Key Idea: ${lvl.fact}`;
+        $("nextBtn").textContent = idx < LEVELS.length - 1 ? "Next Vault ➡️" : "Play Again 🔄";
+        $("winModal").classList.add("open");
+      }
+    }
+
+    function nextLevel() {
+      $("winModal").classList.remove("open");
+      renderLevel((idx + 1) % LEVELS.length);
+    }
+
+    function toggleHint() { $("hintBox").classList.toggle("visible"); }
+
+    (async function init() {
+      try {
+        const res = await fetch("./levels.json", { cache: "no-cache" });
+        const data = await res.json();
+        LEVELS = Array.isArray(data) ? data : data.levels;
+        renderLevel(0);
+      } catch (e) {
+        $("missionText").textContent = "Could not load levels.json. Please reload.";
+      }
+    })();
+  </script>
+</body>
+</html>
