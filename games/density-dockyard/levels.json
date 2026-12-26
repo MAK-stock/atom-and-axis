@@ -1,0 +1,64 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "title": "Dock 1: Float the Supply Crate",
+      "mission": "Adjust Mass and Volume so your crate FLOATS in Freshwater (density 1.0 kg/L).",
+      "liquidName": "Freshwater",
+      "liquidDensity": 1.0,
+      "goal": "float",
+      "defaultMass": 80,
+      "defaultVol": 50,
+      "hint": "An object floats when its Density (Mass ÷ Volume) is LESS than the liquid's density (1.0 kg/L).",
+      "fact": "Wood and ice float on water because their density is lower than 1.0 kg/L (1 g/cm³)."
+    },
+    {
+      "id": 2,
+      "title": "Dock 2: Anchor Drop in Oil",
+      "mission": "Tune the steel pod so it SINKS in Cooking Oil (density 0.8 kg/L).",
+      "liquidName": "Cooking Oil",
+      "liquidDensity": 0.8,
+      "goal": "sink",
+      "defaultMass": 30,
+      "defaultVol": 60,
+      "hint": "An object sinks when its Density (Mass ÷ Volume) is GREATER than 0.8 kg/L.",
+      "fact": "Oil floats on top of water because oil (0.8 kg/L) is less dense than water (1.0 kg/L)."
+    },
+    {
+      "id": 3,
+      "title": "Dock 3: Neutral Hover in Freshwater",
+      "mission": "Balance your mini-sub so it HOVERS neutrally (neither floats nor sinks) in Freshwater (1.0 kg/L).",
+      "liquidName": "Freshwater",
+      "liquidDensity": 1.0,
+      "goal": "hover",
+      "defaultMass": 80,
+      "defaultVol": 40,
+      "hint": "Set Mass EQUAL to Volume so Density = Mass ÷ Volume = 1.0 kg/L.",
+      "fact": "Submarines hover underwater by pumping water into ballast tanks until their average density matches the surrounding water."
+    },
+    {
+      "id": 4,
+      "title": "Dock 4: Saltwater Brine Hover",
+      "mission": "This salty dock basin has a density of 1.2 kg/L. Match it EXACTLY so your probe hovers in place.",
+      "liquidName": "Saltwater Brine",
+      "liquidDensity": 1.2,
+      "goal": "hover",
+      "defaultMass": 40,
+      "defaultVol": 50,
+      "hint": "Try Mass = 60 kg and Volume = 50 L (60 ÷ 50 = 1.2 kg/L).",
+      "fact": "Dissolved salt increases water's density—that is why swimmers float much more easily in the Dead Sea!"
+    },
+    {
+      "id": 5,
+      "title": "Dock 5: Heavy Glycerine Tank",
+      "mission": "Match the dense Glycerine tank (1.5 kg/L) exactly so the research capsule hovers at mid-depth.",
+      "liquidName": "Glycerine",
+      "liquidDensity": 1.5,
+      "goal": "hover",
+      "defaultMass": 40,
+      "defaultVol": 40,
+      "hint": "Try Mass = 60 kg and Volume = 40 L (60 ÷ 40 = 1.5 kg/L) or 90 kg / 60 L.",
+      "fact": "Knowing Density = Mass ÷ Volume lets engineers design ships, submarines, and hot-air balloons."
+    }
+  ]
+}
