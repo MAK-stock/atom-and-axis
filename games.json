@@ -3,6 +3,7 @@
     "id": "bazaar",
     "title": "Bazaar Change & Budget Lab",
     "subject": "maths",
+    "grade": "3-5",
     "icon": "🏪",
     "difficulty": "●○○ Starter",
     "topic": "Class 3–5 Maths: Money (₹), Addition & Change",
@@ -16,6 +17,7 @@
     "id": "potion",
     "title": "Potion Fraction Foundry",
     "subject": "maths",
+    "grade": "3-5",
     "icon": "🧪",
     "difficulty": "●○○ Starter",
     "topic": "Class 3–5 Maths: Fractions & Equivalence",
@@ -30,6 +32,7 @@
     "id": "island",
     "title": "Sky-Island Sanctuary",
     "subject": "maths",
+    "grade": "3-5",
     "icon": "🏝️",
     "difficulty": "●●○ Explorer",
     "topic": "Class 4–5 Maths: Area, Perimeter & Arrays",
@@ -44,6 +47,7 @@
     "id": "clockwork",
     "title": "Clockwork Kaleidoscope",
     "subject": "maths",
+    "grade": "3-5",
     "icon": "⚙️",
     "difficulty": "●●○ Explorer",
     "topic": "Class 3–5 Maths: Multiplication & Symmetry",
@@ -58,6 +62,7 @@
     "id": "glider",
     "title": "Cargo Glider Canyon",
     "subject": "science",
+    "grade": "3-5",
     "icon": "🪂",
     "difficulty": "●●○ Explorer",
     "topic": "Class 4–5 Science: Gravity, Wind & Forces",
@@ -73,6 +78,7 @@
     "id": "robosub",
     "title": "Robo-Sub Deep Sea Rescue",
     "subject": "science",
+    "grade": "3-5",
     "icon": "🤖",
     "difficulty": "●●● Challenge",
     "topic": "Class 5 Science: Circuits, Buoyancy & States of Matter",
@@ -82,6 +88,20 @@
       "aa_robosub_stars",
       "robosub_stars",
       "sub_stars"
+    ]
+  },
+  {
+    "id": "vault",
+    "title": "Rupee Vault: Bank & Interest Lab",
+    "subject": "maths",
+    "grade": "6-8",
+    "icon": "🏦",
+    "difficulty": "●●● Challenger",
+    "topic": "Class 6–8 Maths: Banking, Simple/Compound Interest & Investing (₹)",
+    "desc": "Calculate Simple & Compound Interest, compare Fixed Deposits vs. Savings Accounts, and pick safe investments.",
+    "url": "./games/rupee-vault/index.html",
+    "keys": [
+      "aa_vault_stars"
     ]
   }
 ]
