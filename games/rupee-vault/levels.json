@@ -3,8 +3,8 @@
     {
       "id": 1,
       "type": "si",
-      "title": "Level 1: First Savings Account",
-      "mission": "You deposit ₹1,000 in a Savings Account earning 5% Simple Interest per year for 2 years. Calculate the Interest earned and the Final Amount.",
+      "title": "Level 1: First Savings Account (Simple Interest)",
+      "mission": "You deposit ₹1,000 in a Savings Account earning 5% Simple Interest per year for 2 years. Calculate the Simple Interest earned and Final Amount.",
       "principal": 1000,
       "rate": 5,
       "years": 2,
@@ -13,55 +13,108 @@
     },
     {
       "id": 2,
-      "type": "si",
-      "title": "Level 2: Fixed Deposit (FD) Goal",
-      "mission": "You lock ₹2,000 in a Fixed Deposit at 6% Simple Interest per year for 3 years. How much Interest will you earn, and what will your Final Amount be?",
-      "principal": 2000,
-      "rate": 6,
-      "years": 3,
-      "hint": "Multiply 2000 × 6 × 3 first, then divide by 100 to find SI. Add ₹2,000 to get the Final Amount.",
-      "fact": "Fixed Deposits usually pay a higher interest rate than normal Savings Accounts because you agree not to withdraw early."
+      "type": "bank-choice",
+      "title": "Level 2: Choose the Best Bank (Savings vs. FD)",
+      "mission": "You have ₹4,000 to deposit for 2 years. Compare all 3 banks below, pick the bank that earns the MOST guaranteed interest, and calculate its Interest earned (₹).",
+      "principal": 4000,
+      "years": 2,
+      "banks": [
+        { "id": "b1", "name": "Bharat Trust Bank", "account": "Savings Account", "mode": "si", "rate": 4 },
+        { "id": "b2", "name": "Sunrise Co-op Bank", "account": "Fixed Deposit (FD)", "mode": "si", "rate": 7 },
+        { "id": "b3", "name": "Apex Savings Bank", "account": "Regular Savings", "mode": "si", "rate": 5.5 }
+      ],
+      "bestId": "b2",
+      "hint": "Since all 3 banks use Simple Interest for 2 years on ₹4,000, pick the highest rate (7%) and calculate (4000 × 7 × 2) ÷ 100.",
+      "fact": "Always compare interest rates across banks before locking your money into a Fixed Deposit."
     },
     {
       "id": 3,
-      "type": "compare",
-      "title": "Level 3: Savings Account vs. Fixed Deposit",
-      "mission": "You have ₹5,000 to keep safe for 2 years. Option A (Savings) pays 4% p.a. SI. Option B (FD) pays 7% p.a. SI. Pick the better option and enter how much EXTRA interest (₹) it earns.",
-      "principal": 5000,
+      "type": "ci",
+      "title": "Level 3: Compound Interest (Annual)",
+      "mission": "You invest ₹2,000 at 10% Compound Interest per year, compounded ANNUALLY for 2 years. Calculate the Compound Interest and Final Amount.",
+      "principal": 2000,
+      "rate": 10,
       "years": 2,
-      "options": [
-        { "id": "A", "label": "Option A: Savings Account (4% p.a. SI)", "rate": 4 },
-        { "id": "B", "label": "Option B: Fixed Deposit (7% p.a. SI)", "rate": 7 }
-      ],
-      "bestId": "B",
-      "hint": "Calculate SI for both rates (4% and 7%) over 2 years on ₹5,000, then subtract the smaller SI from the bigger one.",
-      "fact": "Comparing interest rates before choosing where to park money is one of the smartest habits in personal finance."
+      "freq": 1,
+      "freqLabel": "Annually (once a year)",
+      "hint": "Year 1: 10% of ₹2,000 = ₹200 (balance ₹2,200). Year 2: 10% of ₹2,200 = ₹220. Total CI = ₹200 + ₹220.",
+      "fact": "Compound interest earns 'interest on your interest'—over long periods, it grows much faster than Simple Interest."
     },
     {
       "id": 4,
       "type": "ci",
-      "title": "Level 4: The Power of Compound Interest",
-      "mission": "You invest ₹1,000 at 10% Compound Interest per year (compounded annually) for 2 years. Calculate the Total Compound Interest earned and the Final Amount.",
-      "principal": 1000,
-      "rate": 10,
-      "years": 2,
-      "hint": "Year 1: 10% of ₹1,000 = ₹100 (new balance ₹1,100). Year 2: calculate 10% on ₹1,100, not ₹1,000!",
-      "fact": "Compound interest means earning 'interest on your interest'—over many years, this makes savings grow much faster than simple interest."
+      "title": "Level 4: Half-Yearly Compounding",
+      "mission": "You deposit ₹10,000 at 8% p.a. Compound Interest, compounded HALF-YEARLY for 1 year. Calculate the Compound Interest and Final Amount (nearest ₹).",
+      "principal": 10000,
+      "rate": 8,
+      "years": 1,
+      "freq": 2,
+      "freqLabel": "Half-Yearly (twice a year)",
+      "hint": "Half-yearly means rate per period = 8% ÷ 2 = 4%, and number of periods = 1 × 2 = 2. First 6 months: 4% of ₹10,000 = ₹400. Next 6 months: 4% of ₹10,400.",
+      "fact": "When interest compounds half-yearly instead of annually, you earn slightly more because the first 6 months' interest starts earning interest too."
     },
     {
       "id": 5,
-      "type": "compare",
-      "title": "Level 5: Smart Investment Check (Safe vs. Risky)",
-      "mission": "You saved ₹4,000 for your school science kit in 2 years. Option A (Govt. Bond / FD) guarantees 8% p.a. SI. Option B (Unverified Tip) promises 'double money' but has NO guarantee. Pick the safer option and calculate its exact Interest (₹).",
-      "principal": 4000,
-      "years": 2,
-      "options": [
-        { "id": "A", "label": "Option A: Guaranteed Bond / FD (8% p.a. SI)", "rate": 8 },
-        { "id": "B", "label": "Option B: Unverified 'Double Money' Tip (High Risk)", "rate": 0, "risky": true }
+      "type": "ci",
+      "title": "Level 5: Quarterly Compounding",
+      "mission": "You invest ₹8,000 at 8% p.a. Compound Interest, compounded QUARTERLY for 1 year (4 quarters). Calculate the Compound Interest and Final Amount (nearest ₹).",
+      "principal": 8000,
+      "rate": 8,
+      "years": 1,
+      "freq": 4,
+      "freqLabel": "Quarterly (4 times a year)",
+      "hint": "Quarterly rate = 8% ÷ 4 = 2% per quarter for 4 quarters. Amount = 8000 × (1.02)^4, rounded to the nearest Rupee.",
+      "fact": "Many Indian bank Fixed Deposits calculate interest quarterly—more frequent compounding boosts your effective annual yield."
+    },
+    {
+      "id": 6,
+      "type": "tiered",
+      "title": "Level 6: Step-Up Rates Across Periods (SI)",
+      "mission": "A Special Youth Deposit on ₹5,000 pays DIFFERENT Simple Interest rates each year: 5% in Year 1, 7% in Year 2, and 9% in Year 3. Calculate the Total Interest and Final Amount.",
+      "principal": 5000,
+      "mode": "si",
+      "periods": [
+        { "label": "Year 1", "rate": 5, "years": 1 },
+        { "label": "Year 2", "rate": 7, "years": 1 },
+        { "label": "Year 3", "rate": 9, "years": 1 }
       ],
-      "bestId": "A",
-      "hint": "When money is needed for a specific goal in 2 years, choose the guaranteed option and compute (4000 × 8 × 2) ÷ 100.",
-      "fact": "Higher promised returns almost always carry higher risk. Real investing checks safety, time horizon, and written guarantees."
+      "hint": "For Simple Interest, calculate each year on the original ₹5,000: (5000×5÷100) + (5000×7÷100) + (5000×9÷100).",
+      "fact": "Some long-term deposits offer 'step-up' rates that rise each year to reward savers who stay invested longer."
+    },
+    {
+      "id": 7,
+      "type": "bank-choice",
+      "title": "Level 7: Bank Showdown (Simple vs. Compound)",
+      "mission": "You have ₹10,000 for 2 years. Each bank uses a DIFFERENT interest rule! Pick the bank that gives the highest Final Amount and enter its Interest earned (₹, nearest ₹).",
+      "principal": 10000,
+      "years": 2,
+      "banks": [
+        { "id": "b1", "name": "Bharat Trust Bank", "account": "2-Yr Simple FD", "mode": "si", "rate": 8.2 },
+        { "id": "b2", "name": "Sunrise Co-op Bank", "account": "Annual Compound FD", "mode": "ci", "rate": 8, "freq": 1, "freqLabel": "Annually" },
+        { "id": "b3", "name": "Meridian Digital Bank", "account": "Half-Yearly Compound FD", "mode": "ci", "rate": 8, "freq": 2, "freqLabel": "Half-Yearly" }
+      ],
+      "bestId": "b3",
+      "hint": "Compare all 3! Bharat Trust = 10000×8.2×2÷100 = ₹1,640. Sunrise = 10000×(1.08)^2 − 10000 = ₹1,664. Meridian = 10000×(1.04)^4 − 10000 (nearest ₹).",
+      "fact": "A slightly lower rate that compounds more often can beat a higher Simple Interest rate!"
+    },
+    {
+      "id": 8,
+      "type": "bank-choice",
+      "title": "Level 8: Safe Bank vs. Unverified Tip",
+      "mission": "You saved ₹6,000 for a telescope in 2 years. Pick the BEST safe, guaranteed bank option below (avoid unverified high-risk tips!) and enter its exact Interest earned (₹, nearest ₹).",
+      "principal": 6000,
+      "years": 2,
+      "banks": [
+        { "id": "b1", "name": "National Shield Bank", "account": "Step-Up FD (6% Yr 1, 10% Yr 2)", "mode": "ci", "periods": [
+          { "label": "Year 1", "rate": 6, "years": 1 },
+          { "label": "Year 2", "rate": 10, "years": 1 }
+        ]},
+        { "id": "b2", "name": "Apex Savings Bank", "account": "Standard FD", "mode": "si", "rate": 7.5 },
+        { "id": "b3", "name": "QuickCash Telegram Tip", "account": "No Guarantee / Unregulated", "mode": "si", "rate": 0, "risky": true }
+      ],
+      "bestId": "b1",
+      "hint": "Skip the unverified tip! Compare National Shield (Yr 1: 6% on ₹6,000 = ₹360 → ₹6,360; Yr 2: 10% on ₹6,360 = ₹636) vs. Apex (6000×7.5×2÷100 = ₹900).",
+      "fact": "Real investing checks three things together: guaranteed safety, compounding rules, and your exact time horizon."
     }
   ]
 }
