@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Discount &amp; GST Desk | Atom &amp; Axis</title>
+  <style>
+    :root {
+      --panel: #1e293b; --inner: #0f172a; --gold: #fbbf24; --green: #34d399;
+      --cyan: #38bdf8; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #090d16 75%);
+      color: var(--text); min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 14px;
+    }
+    .shell {
+      width: 100%; max-width: 820px; background: var(--panel); border: 2px solid #334155;
+      border-radius: 24px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      border-bottom: 2px solid #334155; padding-bottom: 14px; margin-bottom: 14px;
+    }
+    .brand { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.4px; color: var(--gold); font-weight: 800; }
+    h1 { margin: 2px 0 0; font-size: 1.4rem; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: var(--inner); border: 1px solid #334155; padding: 7px 13px; border-radius: 999px;
+      font-weight: 800; font-size: 0.88rem; color: var(--text); text-decoration: none;
+    }
+    .pill-portal { border-color: var(--cyan); color: var(--cyan); }
+    .level-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .lvl-dot {
+      width: 30px; height: 30px; border-radius: 999px; border: 1px solid #334155; background: var(--inner);
+      color: var(--muted); font-weight: 900; font-size: 0.8rem; cursor: pointer;
+    }
+    .lvl-dot.active { border-color: var(--cyan); color: var(--cyan); }
+    .lvl-dot.done { background: rgba(52, 211, 153, 0.2); border-color: var(--green); color: var(--green); }
+    .mission {
+      background: var(--inner); border-left: 5px solid var(--cyan); padding: 14px 16px;
+      border-radius: 12px; margin-bottom: 16px; line-height: 1.5;
+    }
+    .mission-title { color: var(--gold); font-weight: 900; margin-bottom: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--inner); border: 1px solid #334155; border-radius: 14px; padding: 12px; text-align: center;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--green); margin-top: 4px; }
+    .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; font-weight: 800; margin-bottom: 6px; }
+    input[type="number"] {
+      width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #334155;
+      background: var(--inner); color: var(--text); font-size: 1.1rem; font-weight: 800;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 13px 18px; border: none; border-radius: 12px; font-weight: 800; font-size: 1rem; cursor: pointer; }
+    .btn-check { background: var(--green); color: #064e3b; flex: 1; }
+    .btn-hint { background: rgba(251, 191, 36, 0.18); color: var(--gold); border: 1px solid var(--gold); }
+    .hint-box {
+      display: none; margin-top: 12px; background: rgba(251, 191, 36, 0.12); border: 1px solid var(--gold);
+      color: #fde68a; padding: 11px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.45;
+    }
+    .hint-box.visible { display: block; }
+    .feedback {
+      margin-top: 12px; min-height: 44px; padding: 12px 14px; border-radius: 12px;
+      background: var(--inner); border: 1px solid #334155; font-weight: 700; line-height: 1.45;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 40;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 2px solid var(--green); border-radius: 22px;
+      max-width: 480px; width: 100%; padding: 24px; text-align: center;
+    }
+    .modal h2 { color: var(--green); margin-top: 0; }
+    .fact {
+      background: var(--inner); border: 1px solid #334155; border-radius: 14px;
+      padding: 14px; margin: 14px 0; line-height: 1.5; color: #e2e8f0;
+    }
+    .btn-next { background: var(--green); color: #064e3b; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 6–8 Maths</div>
+        <h1>🧾 Market Discount &amp; GST Desk</h1>
+      </div>
+      <div class="stats">
+        <a class="pill pill-portal" href="../../index.html">🏠 Portal</a>
+        <div class="pill" id="levelPill">Level 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0 / 15</div>
+      </div>
+    </header>
+
+    <div class="level-nav" id="levelNav"></div>
+
+    <div class="mission">
+      <div class="mission-title" id="missionTitle">Loading...</div>
+      <div id="missionText">Fetching billing levels from levels.json...</div>
+    </div>
+
+    <div class="grid" id="metricsGrid"></div>
+    <div class="inputs" id="inputsBox"></div>
+
+    <div class="actions">
+      <button class="btn btn-check" onclick="checkAnswer()">✅ Verify Invoice</button>
+      <button class="btn btn-hint" onclick="toggleHint()">💡 Formula Hint</button>
+    </div>
+
+    <div class="hint-box" id="hintBox"></div>
+    <div class="feedback" id="feedback">Calculate carefully and click Verify Invoice.</div>
+  </div>
+
+  <div class="modal-bg" id="winModal">
+    <div class="modal">
+      <h2>🎉 Invoice Verified!</h2>
+      <div id="winSummary" style="font-weight:800; font-size:1.05rem;"></div>
+      <div class="fact" id="winFact"></div>
+      <button class="btn btn-next" id="nextBtn" onclick="nextLevel()">Next Invoice ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let LEVELS = [];
+    let idx = 0;
+    let lvl = null;
+    let stars = Number(localStorage.getItem("aa_gst_stars") || 0);
+
+    function getDone() {
+      try { return JSON.parse(localStorage.getItem("aa_gst_done") || "[]"); }
+      catch (e) { return []; }
+    }
+
+    function computeExpected(l) {
+      if (l.type === "discount") {
+        const disc = Math.round((l.mrp * l.discountPct) / 100);
+        return { a: disc, b: l.mrp - disc, labelA: "Discount Amount (₹)", labelB: "Selling Price (₹)" };
+      }
+      if (l.type === "gst") {
+        const gst = Math.round((l.sellingPrice * l.gstPct) / 100);
+        return { a: gst, b: l.sellingPrice + gst, labelA: "GST Amount (₹)", labelB: "Final Bill (₹)" };
+      }
+      if (l.type === "discount-gst") {
+        const disc = Math.round((l.mrp * l.discountPct) / 100);
+        const sp = l.mrp - disc;
+        const gst = Math.round((sp * l.gstPct) / 100);
+        return { a: gst, b: sp + gst, labelA: "GST Amount (₹)", labelB: "Final Bill (₹)" };
+      }
+      const profit = l.sellingPrice - l.costPrice;
+      const pct = Math.round((profit / l.costPrice) * 100);
+      return { a: profit, b: pct, labelA: "Profit Amount (₹)", labelB: "Profit Percentage (%)" };
+    }
+
+    function renderNav() {
+      const done = getDone();
+      $("levelNav").innerHTML = LEVELS.map((_, i) => {
+        const cls = ["lvl-dot", i === idx ? "active" : "", done.includes(i) ? "done" : ""].filter(Boolean).join(" ");
+        return `<button class="${cls}" onclick="renderLevel(${i})">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function renderLevel(i) {
+      idx = i;
+      lvl = LEVELS[i];
+      const exp = computeExpected(lvl);
+      $("levelPill").textContent = `Level ${i + 1} / ${LEVELS.length}`;
+      $("starsPill").textContent = `⭐ ${stars} / 15`;
+      $("missionTitle").textContent = lvl.title;
+      $("missionText").textContent = lvl.mission;
+      $("hintBox").classList.remove("visible");
+      $("hintBox").textContent = `💡 ${lvl.hint}`;
+      $("feedback").textContent = "Enter both values and click Verify Invoice.";
+      renderNav();
+
+      const cards = [];
+      if (lvl.mrp !== undefined) cards.push({ label: "MRP", val: `₹${lvl.mrp.toLocaleString("en-IN")}` });
+      if (lvl.costPrice !== undefined) cards.push({ label: "Cost Price (CP)", val: `₹${lvl.costPrice.toLocaleString("en-IN")}` });
+      if (lvl.sellingPrice !== undefined) cards.push({ label: "Selling Price (SP)", val: `₹${lvl.sellingPrice.toLocaleString("en-IN")}` });
+      if (lvl.discountPct !== undefined) cards.push({ label: "Discount", val: `${lvl.discountPct}%` });
+      if (lvl.gstPct !== undefined) cards.push({ label: "GST Rate", val: `${lvl.gstPct}%` });
+
+      $("metricsGrid").innerHTML = cards
+        .map((c) => `<div class="stat-card"><div class="stat-label">${c.label}</div><div class="stat-val">${c.val}</div></div>`)
+        .join("");
+
+      $("inputsBox").innerHTML = `
+        <div><label for="ansA">${exp.labelA}</label><input type="number" id="ansA" placeholder="Enter value" /></div>
+        <div><label for="ansB">${exp.labelB}</label><input type="number" id="ansB" placeholder="Enter value" /></div>`;
+    }
+
+    function checkAnswer() {
+      const exp = computeExpected(lvl);
+      const uA = Number($("ansA").value);
+      const uB = Number($("ansB").value);
+      if (uA === exp.a && uB === exp.b) {
+        const done = getDone();
+        if (!done.includes(idx)) {
+          done.push(idx);
+          localStorage.setItem("aa_gst_done", JSON.stringify(done));
+        }
+        stars = Math.round((15 * done.length) / LEVELS.length);
+        localStorage.setItem("aa_gst_stars", stars);
+        $("starsPill").textContent = `⭐ ${stars} / 15`;
+        renderNav();
+        $("winSummary").textContent = `${exp.labelA}: ${exp.a} • ${exp.labelB}: ${exp.b}`;
+        $("winFact").textContent = `💡 Real-World Tip: ${lvl.fact}`;
+        $("nextBtn").textContent = idx < LEVELS.length - 1 ? "Next Invoice ➡️" : "Play Again 🔄";
+        $("winModal").classList.add("open");
+      } else {
+        $("feedback").textContent = "Not quite right! Check the Formula Hint and verify both calculations.";
+      }
+    }
+
+    function nextLevel() {
+      $("winModal").classList.remove("open");
+      renderLevel((idx + 1) % LEVELS.length);
+    }
+
+    function toggleHint() { $("hintBox").classList.toggle("visible"); }
+
+    (async function init() {
+      try {
+        const res = await fetch("./levels.json", { cache: "no-cache" });
+        const data = await res.json();
+        LEVELS = Array.isArray(data) ? data : data.levels;
+        renderLevel(0);
+      } catch (e) {
+        $("missionText").textContent = "Could not load levels.json. Please reload.";
+      }
+    })();
+  </script>
+</body>
+</html>
