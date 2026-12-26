@@ -103,5 +103,47 @@
     "keys": [
       "aa_vault_stars"
     ]
+  },
+  {
+    "id": "gst",
+    "title": "Market Discount & GST Desk",
+    "subject": "maths",
+    "grade": "6-8",
+    "icon": "🧾",
+    "difficulty": "●●● Challenger",
+    "topic": "Class 6–8 Maths: Discounts, Profit/Loss % & GST (₹)",
+    "desc": "Calculate percentage discounts, GST tax invoices, and profit margins like a real shopkeeper.",
+    "url": "./games/market-gst-desk/index.html",
+    "keys": [
+      "aa_gst_stars"
+    ]
+  },
+  {
+    "id": "algebra",
+    "title": "Algebra Balance Vault",
+    "subject": "maths",
+    "grade": "6-8",
+    "icon": "⚖️",
+    "difficulty": "●●● Challenger",
+    "topic": "Class 6–8 Maths: Linear Equations & Integers",
+    "desc": "Keep a digital beam scale balanced by applying equal operations to both sides to isolate x.",
+    "url": "./games/algebra-balance-vault/index.html",
+    "keys": [
+      "aa_algebra_stars"
+    ]
+  },
+  {
+    "id": "density",
+    "title": "Density Dockyard",
+    "subject": "science",
+    "grade": "6-8",
+    "icon": "🚢",
+    "difficulty": "●●● Challenger",
+    "topic": "Class 6–8 Science: Mass, Volume, Density & Buoyancy",
+    "desc": "Tune mass and volume sliders to float, sink, or hover pods across freshwater, oil, and saltwater.",
+    "url": "./games/density-dockyard/index.html",
+    "keys": [
+      "aa_density_stars"
+    ]
   }
 ]
