@@ -1,0 +1,44 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "title": "Vault 1: Simple Addition Balance",
+      "mission": "Keep both sides of the balance scale equal! Isolate x to unlock Vault 1.",
+      "a": 1, "b": 7, "c": 15,
+      "hint": "Subtract 7 from BOTH sides to isolate x.",
+      "fact": "Whatever operation you do to one side of an equation, you must do to the other side to keep it balanced."
+    },
+    {
+      "id": 2,
+      "title": "Vault 2: Undo Subtraction",
+      "mission": "The left pan has a negative weight (−5). Add the opposite to BOTH sides to find x.",
+      "a": 1, "b": -5, "c": 9,
+      "hint": "Add 5 to BOTH sides to cancel out −5.",
+      "fact": "Adding a positive number cancels out a negative number—these are called additive inverses."
+    },
+    {
+      "id": 3,
+      "title": "Vault 3: Two-Step Vault Lock",
+      "mission": "Two mystery crates (2x) plus 4 weights equal 16. Undo addition first, then divide BOTH sides by 2.",
+      "a": 2, "b": 4, "c": 16,
+      "hint": "First subtract 4 from both sides (2x = 12), then divide both sides by 2.",
+      "fact": "To solve two-step equations, reverse the order of operations: undo + or − first, then undo × or ÷."
+    },
+    {
+      "id": 4,
+      "title": "Vault 4: Three Crates & Negative Offset",
+      "mission": "Solve 3x − 6 = 15 step by step using the balanced scale controls.",
+      "a": 3, "b": -6, "c": 15,
+      "hint": "First add 6 to both sides (3x = 21), then divide both sides by 3.",
+      "fact": "Linear equations like 3x − 6 = 15 always have exactly one number that makes both sides equal."
+    },
+    {
+      "id": 5,
+      "title": "Vault 5: Master Engineer Lock",
+      "mission": "Crack the final lock: 4x + 5 = 29. Keep the scale level until you isolate x!",
+      "a": 4, "b": 5, "c": 29,
+      "hint": "Subtract 5 from both sides (4x = 24), then divide both sides by 4.",
+      "fact": "Checking your answer by substituting x back into the original equation guarantees you never miss a step."
+    }
+  ]
+}
