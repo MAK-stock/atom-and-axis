@@ -3,9 +3,15 @@ const MAX_PER_GAME = 15;
 let GAMES = [];
 let MAX_TOTAL = 0;
 let currentFilter = "all";
+let currentGrade = "all";
 
 const SUBJECTS = { maths: "📐 Maths", science: "🔬 Science" };
 const TAG_CLASS = { maths: "tag-maths", science: "tag-science" };
+const GRADE_LABELS = {
+  all: "All Grades",
+  "3-5": "Grades 3–5",
+  "6-8": "Grades 6–8"
+};
 
 // "at" = fraction of the maximum total stars (equals 15/30/50/75 of 90 today)
 const RANKS = [
@@ -33,25 +39,76 @@ function getGameStars(game) {
   return 0;
 }
 
+function gamesInGrade(grade) {
+  return grade === "all" ? GAMES : GAMES.filter((g) => g.grade === grade);
+}
+
 function renderTabs() {
+  const grades = ["all", ...new Set(GAMES.map((g) => g.grade))].sort((a, b) =>
+    a === "all" ? -1 : b === "all" ? 1 : a.localeCompare(b)
+  );
+  const gradeBtn = (key) => {
+    const count = gamesInGrade(key).length;
+    const label = GRADE_LABELS[key] || `Grades ${key}`;
+    return `<button class="tab-btn ${currentGrade === key ? "active" : ""}" onclick="filterByGrade('${key}')">${label} (${count})</button>`;
+  };
+
+  const inGrade = gamesInGrade(currentGrade);
   const subjects = [...new Set(GAMES.map((g) => g.subject))];
-  const btn = (key, label) =>
+  const subjBtn = (key, label) =>
     `<button class="tab-btn ${currentFilter === key ? "active" : ""}" onclick="filterGames('${key}')">${label}</button>`;
+
   $("tabs").innerHTML =
-    btn("all", `All Labs (${GAMES.length})`) +
-    subjects
-      .map((s) => btn(s, `${SUBJECTS[s] || "📚 " + cap(s)} (${GAMES.filter((g) => g.subject === s).length})`))
-      .join("");
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-bottom:8px;">` +
+      grades.map(gradeBtn).join("") +
+    `</div>` +
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">` +
+      subjBtn("all", `All Labs (${inGrade.length})`) +
+      subjects
+        .map((s) =>
+          subjBtn(
+            s,
+            `${SUBJECTS[s] || "📚 " + cap(s)} (${inGrade.filter((g) => g.subject === s).length})`
+          )
+        )
+        .join("") +
+    `</div>`;
 }
 
 function applyFilter() {
+  let visible = 0;
   document.querySelectorAll(".game-card").forEach((card) => {
-    card.classList.toggle("hidden", currentFilter !== "all" && card.dataset.subject !== currentFilter);
+    const matchGrade = currentGrade === "all" || card.dataset.grade === currentGrade;
+    const matchSubj = currentFilter === "all" || card.dataset.subject === currentFilter;
+    const show = matchGrade && matchSubj;
+    card.classList.toggle("hidden", !show);
+    if (show) visible++;
   });
+
+  let emptyNote = $("aaEmptyFilterMsg");
+  if (visible === 0) {
+    if (!emptyNote) {
+      emptyNote = document.createElement("div");
+      emptyNote.id = "aaEmptyFilterMsg";
+      emptyNote.style.cssText =
+        "grid-column:1/-1;text-align:center;padding:28px;border:2px dashed #334155;border-radius:18px;color:#94a3b8;font-weight:700;";
+      $("gamesGrid").appendChild(emptyNote);
+    }
+    emptyNote.textContent = "More labs for this grade & subject are coming soon! Try switching filters above.";
+    emptyNote.style.display = "block";
+  } else if (emptyNote) {
+    emptyNote.style.display = "none";
+  }
 }
 
 function filterGames(subject) {
   currentFilter = subject;
+  renderTabs();
+  applyFilter();
+}
+
+function filterByGrade(grade) {
+  currentGrade = grade;
   renderTabs();
   applyFilter();
 }
@@ -129,10 +186,13 @@ function renderPortal() {
   $("gamesGrid").innerHTML = GAMES.map((g) => {
     const s = starsMap[g.id];
     return `
-      <article class="game-card" data-subject="${g.subject}">
+      <article class="game-card" data-subject="${g.subject}" data-grade="${g.grade}">
         <div>
           <div class="card-top">
-            <span class="subject-tag ${TAG_CLASS[g.subject] || "tag-maths"}">${cap(g.subject)}</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="subject-tag ${TAG_CLASS[g.subject] || "tag-maths"}">${cap(g.subject)}</span>
+              <span class="diff-badge">Gr ${g.grade}</span>
+            </div>
             <span class="diff-badge">${g.difficulty}</span>
           </div>
           <div class="game-icon">${g.icon}</div>
@@ -237,7 +297,11 @@ window.addEventListener("beforeinstallprompt", (e) => {
     const list = await res.json();
     GAMES = list
       .filter((g) => !g.draft)
-      .map((g) => ({ ...g, keys: g.keys || [`aa_${g.id}_stars`] }));
+      .map((g) => ({
+        ...g,
+        grade: g.grade || "3-5",
+        keys: g.keys || [`aa_${g.id}_stars`]
+      }));
     MAX_TOTAL = GAMES.length * MAX_PER_GAME;
   } catch (e) {
     $("gamesGrid").textContent = "Could not load the labs. Please check your connection and reload.";
