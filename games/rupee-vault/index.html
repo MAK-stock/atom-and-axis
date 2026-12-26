@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rupee Vault: Bank &amp; Interest Lab | Atom &amp; Axis</title>
+  <style>
+    :root {
+      --panel: #1e293b; --inner: #0f172a; --gold: #fbbf24; --green: #34d399;
+      --cyan: #38bdf8; --red: #f87171; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0c4a6e 0%, #090d16 75%);
+      color: var(--text); min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 14px;
+    }
+    .shell {
+      width: 100%; max-width: 820px; background: var(--panel); border: 2px solid #334155;
+      border-radius: 24px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      border-bottom: 2px solid #334155; padding-bottom: 14px; margin-bottom: 16px;
+    }
+    .brand { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.4px; color: var(--gold); font-weight: 800; }
+    h1 { margin: 2px 0 0; font-size: 1.45rem; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: var(--inner); border: 1px solid #334155; padding: 7px 13px; border-radius: 999px;
+      font-weight: 800; font-size: 0.88rem; color: var(--text); text-decoration: none;
+    }
+    .pill-portal { border-color: var(--cyan); color: var(--cyan); }
+    .mission {
+      background: var(--inner); border-left: 5px solid var(--cyan); padding: 14px 16px;
+      border-radius: 12px; margin-bottom: 16px; line-height: 1.5; font-size: 1rem;
+    }
+    .mission-title { color: var(--gold); font-weight: 900; margin-bottom: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--inner); border: 1px solid #334155; border-radius: 14px; padding: 12px; text-align: center;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 1.35rem; font-weight: 900; color: var(--green); margin-top: 4px; }
+    .opt-row { display: grid; gap: 10px; margin-bottom: 14px; }
+    .opt-btn {
+      background: var(--inner); border: 2px solid #334155; color: var(--text); padding: 13px 14px;
+      border-radius: 14px; font-weight: 800; font-size: 0.96rem; cursor: pointer; text-align: left;
+    }
+    .opt-btn.selected { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
+    .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; font-weight: 800; margin-bottom: 6px; }
+    input[type="number"] {
+      width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #334155;
+      background: var(--inner); color: var(--text); font-size: 1.1rem; font-weight: 800;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 18px; border: none; border-radius: 12px; font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+    .btn-check { background: var(--green); color: #064e3b; flex: 1; }
+    .btn-hint { background: rgba(251, 191, 36, 0.18); color: var(--gold); border: 1px solid var(--gold); }
+    .hint-box {
+      display: none; margin-top: 12px; background: rgba(251, 191, 36, 0.12); border: 1px solid var(--gold);
+      color: #fde68a; padding: 11px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.45;
+    }
+    .hint-box.visible { display: block; }
+    .feedback {
+      margin-top: 12px; min-height: 44px; padding: 12px 14px; border-radius: 12px;
+      background: var(--inner); border: 1px solid #334155; font-weight: 700; line-height: 1.45;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 40;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 2px solid var(--green); border-radius: 22px;
+      max-width: 480px; width: 100%; padding: 24px; text-align: center;
+    }
+    .modal h2 { color: var(--green); margin-top: 0; }
+    .fact {
+      background: var(--inner); border: 1px solid #334155; border-radius: 14px;
+      padding: 14px; margin: 14px 0; line-height: 1.5; color: #e2e8f0;
+    }
+    .btn-next { background: var(--green); color: #064e3b; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="brand">Atom &amp; Axis • Grades 6–8 Maths</div>
+        <h1>🏦 Rupee Vault: Bank &amp; Interest Lab</h1>
+      </div>
+      <div class="stats">
+        <a class="pill pill-portal" href="../../index.html">🏠 Portal</a>
+        <div class="pill" id="levelPill">Level 1 / 5</div>
+        <div class="pill" id="starsPill">⭐ 0 / 15</div>
+      </div>
+    </header>
+
+    <div class="mission">
+      <div class="mission-title" id="missionTitle">Loading...</div>
+      <div id="missionText">Fetching banking scenarios from levels.json...</div>
+    </div>
+
+    <div class="grid" id="metricsGrid"></div>
+    <div class="opt-row" id="optionsBox"></div>
+    <div class="inputs" id="inputsBox"></div>
+
+    <div class="actions">
+      <button class="btn btn-check" onclick="checkAnswer()">✅ Verify Calculation</button>
+      <button class="btn btn-hint" onclick="toggleHint()">💡 Formula Hint</button>
+    </div>
+
+    <div class="hint-box" id="hintBox"></div>
+    <div class="feedback" id="feedback">Enter your calculated Rupee (₹) values and click Verify Calculation.</div>
+  </div>
+
+  <div class="modal-bg" id="winModal">
+    <div class="modal">
+      <h2>🎉 Vault Unlocked!</h2>
+      <div id="winSummary" style="font-weight:800; font-size:1.05rem;"></div>
+      <div class="fact" id="winFact"></div>
+      <button class="btn btn-next" id="nextBtn" onclick="nextLevel()">Next Banking Mission ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let LEVELS = [];
+    let idx = 0;
+    let lvl = null;
+    let selectedOpt = "";
+    let stars = Number(localStorage.getItem("aa_vault_stars") || 0);
+
+    function calcSI(p, r, t) {
+      return Math.round((p * r * t) / 100);
+    }
+
+    function calcCI(p, r, t) {
+      const amount = Math.round(p * Math.pow(1 + r / 100, t));
+      return { interest: amount - p, amount };
+    }
+
+    function renderLevel(i) {
+      idx = i;
+      lvl = LEVELS[i];
+      selectedOpt = "";
+      $("levelPill").textContent = `Level ${i + 1} / ${LEVELS.length}`;
+      $("starsPill").textContent = `⭐ ${stars} / 15`;
+      $("missionTitle").textContent = lvl.title;
+      $("missionText").textContent = lvl.mission;
+      $("hintBox").classList.remove("visible");
+      $("hintBox").textContent = `💡 ${lvl.hint}`;
+      $("feedback").textContent = "Calculate carefully on paper or mentally, then click Verify Calculation.";
+
+      const metrics = [
+        { label: "Principal (P)", val: `₹${lvl.principal.toLocaleString("en-IN")}` },
+        { label: "Time (T)", val: `${lvl.years} year${lvl.years > 1 ? "s" : ""}` }
+      ];
+      if (lvl.rate !== undefined) {
+        metrics.push({ label: "Interest Rate (R)", val: `${lvl.rate}% p.a.` });
+      }
+      $("metricsGrid").innerHTML = metrics
+        .map((m) => `<div class="stat-card"><div class="stat-label">${m.label}</div><div class="stat-val">${m.val}</div></div>`)
+        .join("");
+
+      const optBox = $("optionsBox");
+      const inpBox = $("inputsBox");
+      optBox.innerHTML = "";
+      if (lvl.type === "compare") {
+        lvl.options.forEach((o) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.textContent = o.label;
+          btn.onclick = () => {
+            selectedOpt = o.id;
+            document.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          };
+          optBox.appendChild(btn);
+        });
+        inpBox.innerHTML = `
+          <div>
+            <label for="ansInterest">${lvl.options.some((o) => o.risky) ? "Guaranteed Interest Earned (₹)" : "Extra Interest Earned (₹)"}</label>
+            <input type="number" id="ansInterest" placeholder="e.g. 300" />
+          </div>`;
+      } else {
+        inpBox.innerHTML = `
+          <div>
+            <label for="ansInterest">${lvl.type === "ci" ? "Total Compound Interest (₹)" : "Simple Interest Earned (₹)"}</label>
+            <input type="number" id="ansInterest" placeholder="e.g. 100" />
+          </div>
+          <div>
+            <label for="ansAmount">Final Amount (P + Interest) (₹)</label>
+            <input type="number" id="ansAmount" placeholder="e.g. 1100" />
+          </div>`;
+      }
+    }
+
+    function checkAnswer() {
+      const fb = $("feedback");
+      if (lvl.type === "si") {
+        const expectedI = calcSI(lvl.principal, lvl.rate, lvl.years);
+        const expectedA = lvl.principal + expectedI;
+        const userI = Number($("ansInterest").value);
+        const userA = Number($("ansAmount").value);
+        if (userI === expectedI && userA === expectedA) {
+          winLevel(`Exact match! SI = ₹${expectedI} and Final Amount = ₹${expectedA}.`);
+        } else {
+          fb.textContent = `Not quite! Check both numbers using SI = (P × R × T) ÷ 100 and Amount = P + SI.`;
+        }
+      } else if (lvl.type === "ci") {
+        const { interest, amount } = calcCI(lvl.principal, lvl.rate, lvl.years);
+        const userI = Number($("ansInterest").value);
+        const userA = Number($("ansAmount").value);
+        if (userI === interest && userA === amount) {
+          winLevel(`Spot on! Compound Interest = ₹${interest} and Final Amount = ₹${amount}.`);
+        } else {
+          fb.textContent = `Try again! Remember Year 2 interest is calculated on the new balance after Year 1.`;
+        }
+      } else if (lvl.type === "compare") {
+        if (!selectedOpt) {
+          fb.textContent = "Please choose Option A or Option B first.";
+          return;
+        }
+        const userVal = Number($("ansInterest").value);
+        const hasRisk = lvl.options.some((o) => o.risky);
+        const bestOpt = lvl.options.find((o) => o.id === lvl.bestId);
+        let expected = calcSI(lvl.principal, bestOpt.rate, lvl.years);
+        if (!hasRisk) {
+          const otherOpt = lvl.options.find((o) => o.id !== lvl.bestId);
+          expected = Math.abs(expected - calcSI(lvl.principal, otherOpt.rate, lvl.years));
+        }
+        if (selectedOpt === lvl.bestId && userVal === expected) {
+          winLevel(`Smart banking decision! Option ${lvl.bestId} wins with ₹${expected}.`);
+        } else if (selectedOpt !== lvl.bestId) {
+          fb.textContent = "Re-check which option gives the safer or higher guaranteed return.";
+        } else {
+          fb.textContent = "Good option choice! Now double-check your Rupee (₹) interest calculation.";
+        }
+      }
+    }
+
+    function winLevel(summary) {
+      const done = JSON.parse(localStorage.getItem("aa_vault_done") || "[]");
+      if (!done.includes(idx)) {
+        done.push(idx);
+        localStorage.setItem("aa_vault_done", JSON.stringify(done));
+      }
+      stars = Math.round((15 * done.length) / LEVELS.length);
+      localStorage.setItem("aa_vault_stars", stars);
+      $("starsPill").textContent = `⭐ ${stars} / 15`;
+      $("winSummary").textContent = summary;
+      $("winFact").textContent = `💡 Real-World Tip: ${lvl.fact}`;
+      $("nextBtn").textContent = idx < LEVELS.length - 1 ? "Next Banking Mission ➡️" : "Play Again 🔄";
+      $("winModal").classList.add("open");
+    }
+
+    function nextLevel() {
+      $("winModal").classList.remove("open");
+      renderLevel((idx + 1) % LEVELS.length);
+    }
+
+    function toggleHint() {
+      $("hintBox").classList.toggle("visible");
+    }
+
+    (async function init() {
+      try {
+        const res = await fetch("./levels.json", { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        LEVELS = Array.isArray(data) ? data : data.levels;
+        if (!Array.isArray(LEVELS) || !LEVELS.length) throw new Error("Empty levels");
+        renderLevel(0);
+      } catch (e) {
+        $("missionText").textContent = "Could not load banking levels. Please check your connection and reload.";
+      }
+    })();
+  </script>
+</body>
+</html>
