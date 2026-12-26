@@ -7,7 +7,7 @@
   <style>
     :root {
       --panel: #1e293b; --inner: #0f172a; --gold: #fbbf24; --green: #34d399;
-      --cyan: #38bdf8; --red: #f87171; --text: #f8fafc; --muted: #94a3b8;
+      --cyan: #38bdf8; --red: #f87171; --purple: #a78bfa; --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -17,7 +17,7 @@
       justify-content: center; padding: 14px;
     }
     .shell {
-      width: 100%; max-width: 820px; background: var(--panel); border: 2px solid #334155;
+      width: 100%; max-width: 880px; background: var(--panel); border: 2px solid #334155;
       border-radius: 24px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
     header {
@@ -37,18 +37,38 @@
       border-radius: 12px; margin-bottom: 16px; line-height: 1.5; font-size: 1rem;
     }
     .mission-title { color: var(--gold); font-weight: 900; margin-bottom: 4px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .stat-card {
       background: var(--inner); border: 1px solid #334155; border-radius: 14px; padding: 12px; text-align: center;
     }
-    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .stat-val { font-size: 1.35rem; font-weight: 900; color: var(--green); margin-top: 4px; }
-    .opt-row { display: grid; gap: 10px; margin-bottom: 14px; }
-    .opt-btn {
-      background: var(--inner); border: 2px solid #334155; color: var(--text); padding: 13px 14px;
-      border-radius: 14px; font-weight: 800; font-size: 0.96rem; cursor: pointer; text-align: left;
+    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 1.2rem; font-weight: 900; color: var(--green); margin-top: 4px; }
+    .periods-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px;
     }
-    .opt-btn.selected { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
+    .period-card {
+      background: var(--inner); border: 1px solid var(--purple); border-radius: 14px; padding: 10px; text-align: center;
+    }
+    .period-label { font-size: 0.78rem; color: var(--purple); font-weight: 800; text-transform: uppercase; }
+    .period-rate { font-size: 1.25rem; font-weight: 900; color: var(--gold); margin-top: 4px; }
+    .banks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .bank-card {
+      background: var(--inner); border: 2px solid #334155; color: var(--text); padding: 14px;
+      border-radius: 16px; cursor: pointer; text-align: left; transition: border-color 0.15s, background 0.15s;
+    }
+    .bank-card:hover { border-color: var(--cyan); }
+    .bank-card.selected { border-color: var(--green); background: rgba(52, 211, 153, 0.12); }
+    .bank-card.risky { border-style: dashed; border-color: #7f1d1d; }
+    .bank-card.risky.selected { border-color: var(--red); background: rgba(248, 113, 113, 0.12); }
+    .bank-name { font-size: 1.05rem; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+    .bank-acct { font-size: 0.85rem; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+    .bank-badge {
+      display: inline-block; font-size: 0.74rem; font-weight: 900; padding: 3px 8px;
+      border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: var(--cyan); margin-right: 4px;
+    }
+    .bank-badge.ci { background: rgba(167, 139, 250, 0.22); color: var(--purple); }
+    .bank-badge.risk { background: rgba(248, 113, 113, 0.2); color: var(--red); }
+    .bank-rate { font-size: 1.25rem; font-weight: 900; color: var(--gold); margin-top: 8px; }
     .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
     label { display: block; font-size: 0.85rem; color: #cbd5e1; font-weight: 800; margin-bottom: 6px; }
     input[type="number"] {
@@ -70,6 +90,13 @@
       margin-top: 12px; min-height: 44px; padding: 12px 14px; border-radius: 12px;
       background: var(--inner); border: 1px solid #334155; font-weight: 700; line-height: 1.45;
     }
+    .level-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .lvl-dot {
+      width: 30px; height: 30px; border-radius: 999px; border: 1px solid #334155; background: var(--inner);
+      color: var(--muted); font-weight: 900; font-size: 0.8rem; cursor: pointer;
+    }
+    .lvl-dot.active { border-color: var(--cyan); color: var(--cyan); }
+    .lvl-dot.done { background: rgba(52, 211, 153, 0.2); border-color: var(--green); color: var(--green); }
     .modal-bg {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none;
       align-items: center; justify-content: center; padding: 16px; z-index: 40;
@@ -96,10 +123,12 @@
       </div>
       <div class="stats">
         <a class="pill pill-portal" href="../../index.html">🏠 Portal</a>
-        <div class="pill" id="levelPill">Level 1 / 5</div>
+        <div class="pill" id="levelPill">Level 1 / 8</div>
         <div class="pill" id="starsPill">⭐ 0 / 15</div>
       </div>
     </header>
+
+    <div class="level-nav" id="levelNav"></div>
 
     <div class="mission">
       <div class="mission-title" id="missionTitle">Loading...</div>
@@ -107,7 +136,8 @@
     </div>
 
     <div class="grid" id="metricsGrid"></div>
-    <div class="opt-row" id="optionsBox"></div>
+    <div id="periodsBox"></div>
+    <div id="banksBox"></div>
     <div class="inputs" id="inputsBox"></div>
 
     <div class="actions">
@@ -133,120 +163,195 @@
     let LEVELS = [];
     let idx = 0;
     let lvl = null;
-    let selectedOpt = "";
+    let selectedBankId = "";
     let stars = Number(localStorage.getItem("aa_vault_stars") || 0);
 
-    function calcSI(p, r, t) {
-      return Math.round((p * r * t) / 100);
+    function getDone() {
+      try { return JSON.parse(localStorage.getItem("aa_vault_done") || "[]"); }
+      catch (e) { return []; }
     }
 
-    function calcCI(p, r, t) {
-      const amount = Math.round(p * Math.pow(1 + r / 100, t));
+    function calcSI(p, r, t) {
+      const interest = Math.round((p * r * t) / 100);
+      return { interest, amount: p + interest };
+    }
+
+    function calcCI(p, r, t, freq = 1) {
+      const amount = Math.round(p * Math.pow(1 + (r / 100) / freq, freq * t));
       return { interest: amount - p, amount };
+    }
+
+    function calcTiered(p, periods, mode = "si") {
+      if (mode === "si") {
+        let totalI = 0;
+        periods.forEach((pd) => { totalI += (p * pd.rate * pd.years) / 100; });
+        const interest = Math.round(totalI);
+        return { interest, amount: p + interest };
+      }
+      let bal = p;
+      periods.forEach((pd) => {
+        const f = pd.freq || 1;
+        bal = bal * Math.pow(1 + (pd.rate / 100) / f, f * pd.years);
+      });
+      const amount = Math.round(bal);
+      return { interest: amount - p, amount };
+    }
+
+    function calcBank(p, t, bank) {
+      if (bank.risky) return { interest: 0, amount: p };
+      if (Array.isArray(bank.periods)) return calcTiered(p, bank.periods, bank.mode || "ci");
+      if (bank.mode === "ci") return calcCI(p, bank.rate, t, bank.freq || 1);
+      return calcSI(p, bank.rate, t);
+    }
+
+    function renderNav() {
+      const done = getDone();
+      $("levelNav").innerHTML = LEVELS.map((_, i) => {
+        const cls = ["lvl-dot", i === idx ? "active" : "", done.includes(i) ? "done" : ""].filter(Boolean).join(" ");
+        return `<button class="${cls}" onclick="renderLevel(${i})" title="Level ${i + 1}">${i + 1}</button>`;
+      }).join("");
     }
 
     function renderLevel(i) {
       idx = i;
       lvl = LEVELS[i];
-      selectedOpt = "";
+      selectedBankId = "";
       $("levelPill").textContent = `Level ${i + 1} / ${LEVELS.length}`;
       $("starsPill").textContent = `⭐ ${stars} / 15`;
       $("missionTitle").textContent = lvl.title;
       $("missionText").textContent = lvl.mission;
       $("hintBox").classList.remove("visible");
       $("hintBox").textContent = `💡 ${lvl.hint}`;
-      $("feedback").textContent = "Calculate carefully on paper or mentally, then click Verify Calculation.";
+      $("feedback").textContent =
+        lvl.type === "bank-choice"
+          ? "Tap a bank card to select it, then enter its calculated Interest (₹)."
+          : "Calculate carefully on paper or mentally, then click Verify Calculation.";
+      renderNav();
 
-      const metrics = [
-        { label: "Principal (P)", val: `₹${lvl.principal.toLocaleString("en-IN")}` },
-        { label: "Time (T)", val: `${lvl.years} year${lvl.years > 1 ? "s" : ""}` }
-      ];
-      if (lvl.rate !== undefined) {
-        metrics.push({ label: "Interest Rate (R)", val: `${lvl.rate}% p.a.` });
-      }
+      const metrics = [{ label: "Principal (P)", val: `₹${lvl.principal.toLocaleString("en-IN")}` }];
+      if (lvl.years) metrics.push({ label: "Time (T)", val: `${lvl.years} yr${lvl.years > 1 ? "s" : ""}` });
+      if (lvl.rate !== undefined) metrics.push({ label: "Rate (R)", val: `${lvl.rate}% p.a.` });
+      if (lvl.type === "ci" && lvl.freqLabel) metrics.push({ label: "Compounding", val: lvl.freqLabel });
+      if (lvl.type === "tiered") metrics.push({ label: "Interest Rule", val: lvl.mode === "ci" ? "Compound" : "Simple" });
+
       $("metricsGrid").innerHTML = metrics
         .map((m) => `<div class="stat-card"><div class="stat-label">${m.label}</div><div class="stat-val">${m.val}</div></div>`)
         .join("");
 
-      const optBox = $("optionsBox");
-      const inpBox = $("inputsBox");
-      optBox.innerHTML = "";
-      if (lvl.type === "compare") {
-        lvl.options.forEach((o) => {
-          const btn = document.createElement("button");
-          btn.className = "opt-btn";
-          btn.textContent = o.label;
-          btn.onclick = () => {
-            selectedOpt = o.id;
-            document.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("selected"));
-            btn.classList.add("selected");
-          };
-          optBox.appendChild(btn);
-        });
-        inpBox.innerHTML = `
+      if (lvl.type === "tiered" && Array.isArray(lvl.periods)) {
+        $("periodsBox").innerHTML = `<div class="periods-box">` +
+          lvl.periods.map((pd) => `
+            <div class="period-card">
+              <div class="period-label">${pd.label}</div>
+              <div class="period-rate">${pd.rate}% p.a.</div>
+            </div>`).join("") + `</div>`;
+      } else {
+        $("periodsBox").innerHTML = "";
+      }
+
+      if (lvl.type === "bank-choice" && Array.isArray(lvl.banks)) {
+        $("banksBox").innerHTML = `<div class="banks-grid">` +
+          lvl.banks.map((b) => {
+            const badge = b.risky
+              ? `<span class="bank-badge risk">⚠ Unverified / High Risk</span>`
+              : b.mode === "ci"
+                ? `<span class="bank-badge ci">Compound${b.freqLabel ? " • " + b.freqLabel : ""}</span>`
+                : `<span class="bank-badge">Simple Interest</span>`;
+            const rateText = b.risky
+              ? "No guaranteed rate"
+              : Array.isArray(b.periods)
+                ? b.periods.map((p) => `${p.label}: ${p.rate}%`).join(" → ")
+                : `${b.rate}% p.a.`;
+            return `
+              <button type="button" class="bank-card ${b.risky ? "risky" : ""}" data-bank="${b.id}" onclick="selectBank('${b.id}')">
+                <div class="bank-name">🏛️ ${b.name}</div>
+                <div class="bank-acct">${b.account}</div>
+                <div>${badge}</div>
+                <div class="bank-rate">${rateText}</div>
+              </button>`;
+          }).join("") + `</div>`;
+
+        $("inputsBox").innerHTML = `
           <div>
-            <label for="ansInterest">${lvl.options.some((o) => o.risky) ? "Guaranteed Interest Earned (₹)" : "Extra Interest Earned (₹)"}</label>
-            <input type="number" id="ansInterest" placeholder="e.g. 300" />
+            <label for="ansInterest">Interest Earned at Selected Bank (₹, nearest ₹)</label>
+            <input type="number" id="ansInterest" placeholder="e.g. 560" />
           </div>`;
       } else {
-        inpBox.innerHTML = `
+        $("banksBox").innerHTML = "";
+        const iLabel = lvl.type === "ci" ? "Total Compound Interest (₹)" : lvl.type === "tiered" ? "Total Interest Across Periods (₹)" : "Simple Interest Earned (₹)";
+        $("inputsBox").innerHTML = `
           <div>
-            <label for="ansInterest">${lvl.type === "ci" ? "Total Compound Interest (₹)" : "Simple Interest Earned (₹)"}</label>
-            <input type="number" id="ansInterest" placeholder="e.g. 100" />
+            <label for="ansInterest">${iLabel}</label>
+            <input type="number" id="ansInterest" placeholder="e.g. 420" />
           </div>
           <div>
             <label for="ansAmount">Final Amount (P + Interest) (₹)</label>
-            <input type="number" id="ansAmount" placeholder="e.g. 1100" />
+            <input type="number" id="ansAmount" placeholder="e.g. 2420" />
           </div>`;
       }
+    }
+
+    function selectBank(id) {
+      selectedBankId = id;
+      document.querySelectorAll(".bank-card").forEach((c) => {
+        c.classList.toggle("selected", c.dataset.bank === id);
+      });
     }
 
     function checkAnswer() {
       const fb = $("feedback");
       if (lvl.type === "si") {
-        const expectedI = calcSI(lvl.principal, lvl.rate, lvl.years);
-        const expectedA = lvl.principal + expectedI;
-        const userI = Number($("ansInterest").value);
-        const userA = Number($("ansAmount").value);
-        if (userI === expectedI && userA === expectedA) {
-          winLevel(`Exact match! SI = ₹${expectedI} and Final Amount = ₹${expectedA}.`);
+        const exp = calcSI(lvl.principal, lvl.rate, lvl.years);
+        const uI = Number($("ansInterest").value);
+        const uA = Number($("ansAmount").value);
+        if (uI === exp.interest && uA === exp.amount) {
+          winLevel(`Exact match! SI = ₹${exp.interest.toLocaleString("en-IN")} and Final Amount = ₹${exp.amount.toLocaleString("en-IN")}.`);
         } else {
-          fb.textContent = `Not quite! Check both numbers using SI = (P × R × T) ÷ 100 and Amount = P + SI.`;
+          fb.textContent = "Not quite! Double-check SI = (P × R × T) ÷ 100 and Amount = P + SI.";
         }
       } else if (lvl.type === "ci") {
-        const { interest, amount } = calcCI(lvl.principal, lvl.rate, lvl.years);
-        const userI = Number($("ansInterest").value);
-        const userA = Number($("ansAmount").value);
-        if (userI === interest && userA === amount) {
-          winLevel(`Spot on! Compound Interest = ₹${interest} and Final Amount = ₹${amount}.`);
+        const exp = calcCI(lvl.principal, lvl.rate, lvl.years, lvl.freq || 1);
+        const uI = Number($("ansInterest").value);
+        const uA = Number($("ansAmount").value);
+        if (uI === exp.interest && uA === exp.amount) {
+          winLevel(`Spot on! Compound Interest = ₹${exp.interest.toLocaleString("en-IN")} and Final Amount = ₹${exp.amount.toLocaleString("en-IN")}.`);
         } else {
-          fb.textContent = `Try again! Remember Year 2 interest is calculated on the new balance after Year 1.`;
+          fb.textContent = `Check your compounding! Remember there are ${(lvl.freq || 1) * lvl.years} total compounding periods at ${lvl.rate / (lvl.freq || 1)}% per period.`;
         }
-      } else if (lvl.type === "compare") {
-        if (!selectedOpt) {
-          fb.textContent = "Please choose Option A or Option B first.";
+      } else if (lvl.type === "tiered") {
+        const exp = calcTiered(lvl.principal, lvl.periods, lvl.mode || "si");
+        const uI = Number($("ansInterest").value);
+        const uA = Number($("ansAmount").value);
+        if (uI === exp.interest && uA === exp.amount) {
+          winLevel(`Great job! Total Interest = ₹${exp.interest.toLocaleString("en-IN")} and Final Amount = ₹${exp.amount.toLocaleString("en-IN")}.`);
+        } else {
+          fb.textContent = "Re-check each period's rate carefully, then add up the total interest and principal.";
+        }
+      } else if (lvl.type === "bank-choice") {
+        if (!selectedBankId) {
+          fb.textContent = "Please tap one of the 3 bank cards first.";
           return;
         }
-        const userVal = Number($("ansInterest").value);
-        const hasRisk = lvl.options.some((o) => o.risky);
-        const bestOpt = lvl.options.find((o) => o.id === lvl.bestId);
-        let expected = calcSI(lvl.principal, bestOpt.rate, lvl.years);
-        if (!hasRisk) {
-          const otherOpt = lvl.options.find((o) => o.id !== lvl.bestId);
-          expected = Math.abs(expected - calcSI(lvl.principal, otherOpt.rate, lvl.years));
+        const chosen = lvl.banks.find((b) => b.id === selectedBankId);
+        if (chosen.risky) {
+          fb.textContent = "⚠ Watch out! Unverified high-risk tips have no guarantee. Pick a safe bank instead.";
+          return;
         }
-        if (selectedOpt === lvl.bestId && userVal === expected) {
-          winLevel(`Smart banking decision! Option ${lvl.bestId} wins with ₹${expected}.`);
-        } else if (selectedOpt !== lvl.bestId) {
-          fb.textContent = "Re-check which option gives the safer or higher guaranteed return.";
+        const bestBank = lvl.banks.find((b) => b.id === lvl.bestId);
+        const exp = calcBank(lvl.principal, lvl.years, bestBank);
+        const uI = Number($("ansInterest").value);
+        if (selectedBankId === lvl.bestId && uI === exp.interest) {
+          winLevel(`Smart pick! ${bestBank.name} earns ₹${exp.interest.toLocaleString("en-IN")} interest (Total ₹${exp.amount.toLocaleString("en-IN")}).`);
+        } else if (selectedBankId !== lvl.bestId) {
+          fb.textContent = "Good try, but another bank earns MORE guaranteed interest! Compare all 3 banks carefully.";
         } else {
-          fb.textContent = "Good option choice! Now double-check your Rupee (₹) interest calculation.";
+          fb.textContent = `Right bank (${bestBank.name})! Now double-check the exact Interest (₹, rounded to nearest Rupee).`;
         }
       }
     }
 
     function winLevel(summary) {
-      const done = JSON.parse(localStorage.getItem("aa_vault_done") || "[]");
+      const done = getDone();
       if (!done.includes(idx)) {
         done.push(idx);
         localStorage.setItem("aa_vault_done", JSON.stringify(done));
@@ -254,6 +359,7 @@
       stars = Math.round((15 * done.length) / LEVELS.length);
       localStorage.setItem("aa_vault_stars", stars);
       $("starsPill").textContent = `⭐ ${stars} / 15`;
+      renderNav();
       $("winSummary").textContent = summary;
       $("winFact").textContent = `💡 Real-World Tip: ${lvl.fact}`;
       $("nextBtn").textContent = idx < LEVELS.length - 1 ? "Next Banking Mission ➡️" : "Play Again 🔄";
