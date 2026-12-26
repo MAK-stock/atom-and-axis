@@ -1,0 +1,67 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "type": "si",
+      "title": "Level 1: First Savings Account",
+      "mission": "You deposit ₹1,000 in a Savings Account earning 5% Simple Interest per year for 2 years. Calculate the Interest earned and the Final Amount.",
+      "principal": 1000,
+      "rate": 5,
+      "years": 2,
+      "hint": "Simple Interest (SI) = (P × R × T) ÷ 100. Final Amount = Principal + SI.",
+      "fact": "Banks pay you interest because they lend deposited money responsibly to other people and businesses."
+    },
+    {
+      "id": 2,
+      "type": "si",
+      "title": "Level 2: Fixed Deposit (FD) Goal",
+      "mission": "You lock ₹2,000 in a Fixed Deposit at 6% Simple Interest per year for 3 years. How much Interest will you earn, and what will your Final Amount be?",
+      "principal": 2000,
+      "rate": 6,
+      "years": 3,
+      "hint": "Multiply 2000 × 6 × 3 first, then divide by 100 to find SI. Add ₹2,000 to get the Final Amount.",
+      "fact": "Fixed Deposits usually pay a higher interest rate than normal Savings Accounts because you agree not to withdraw early."
+    },
+    {
+      "id": 3,
+      "type": "compare",
+      "title": "Level 3: Savings Account vs. Fixed Deposit",
+      "mission": "You have ₹5,000 to keep safe for 2 years. Option A (Savings) pays 4% p.a. SI. Option B (FD) pays 7% p.a. SI. Pick the better option and enter how much EXTRA interest (₹) it earns.",
+      "principal": 5000,
+      "years": 2,
+      "options": [
+        { "id": "A", "label": "Option A: Savings Account (4% p.a. SI)", "rate": 4 },
+        { "id": "B", "label": "Option B: Fixed Deposit (7% p.a. SI)", "rate": 7 }
+      ],
+      "bestId": "B",
+      "hint": "Calculate SI for both rates (4% and 7%) over 2 years on ₹5,000, then subtract the smaller SI from the bigger one.",
+      "fact": "Comparing interest rates before choosing where to park money is one of the smartest habits in personal finance."
+    },
+    {
+      "id": 4,
+      "type": "ci",
+      "title": "Level 4: The Power of Compound Interest",
+      "mission": "You invest ₹1,000 at 10% Compound Interest per year (compounded annually) for 2 years. Calculate the Total Compound Interest earned and the Final Amount.",
+      "principal": 1000,
+      "rate": 10,
+      "years": 2,
+      "hint": "Year 1: 10% of ₹1,000 = ₹100 (new balance ₹1,100). Year 2: calculate 10% on ₹1,100, not ₹1,000!",
+      "fact": "Compound interest means earning 'interest on your interest'—over many years, this makes savings grow much faster than simple interest."
+    },
+    {
+      "id": 5,
+      "type": "compare",
+      "title": "Level 5: Smart Investment Check (Safe vs. Risky)",
+      "mission": "You saved ₹4,000 for your school science kit in 2 years. Option A (Govt. Bond / FD) guarantees 8% p.a. SI. Option B (Unverified Tip) promises 'double money' but has NO guarantee. Pick the safer option and calculate its exact Interest (₹).",
+      "principal": 4000,
+      "years": 2,
+      "options": [
+        { "id": "A", "label": "Option A: Guaranteed Bond / FD (8% p.a. SI)", "rate": 8 },
+        { "id": "B", "label": "Option B: Unverified 'Double Money' Tip (High Risk)", "rate": 0, "risky": true }
+      ],
+      "bestId": "A",
+      "hint": "When money is needed for a specific goal in 2 years, choose the guaranteed option and compute (4000 × 8 × 2) ÷ 100.",
+      "fact": "Higher promised returns almost always carry higher risk. Real investing checks safety, time horizon, and written guarantees."
+    }
+  ]
+}
